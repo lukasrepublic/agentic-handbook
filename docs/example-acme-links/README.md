@@ -66,7 +66,7 @@ repo, so you can read the destination before walking to it:
 git clone https://github.com/lukasrepublic/acme-links && cd acme-links
 git log --oneline --graph          # one merged PR per atom, behind the floor
 git show step-5                    # the checkpoint where the stub was blocked, then fixed
-cat .foundry/build-provenance.yaml # every atom pinned to its frozen contract
+cat .foundry/build-provenance.yaml # every atom pinned to its Ready spec commit
 ```
 
 The stub-then-fix in step 5 is real history, not a screenshot: the first commit on that

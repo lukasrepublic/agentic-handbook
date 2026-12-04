@@ -63,8 +63,8 @@ worker is redirected into the hosted repo's working tree; its merge floor is tha
 ## Conventions
 
 - **Specs** are atomic: `specs/features/<product>/<domain>/<capability>/feat-<…>.md`, each
-  with stable AC-IDs + a delimited `<!-- normative -->` region (so the spec hash excludes
-  cosmetic edits) + a sibling `acceptance-contract.yaml`. Templates ship with the foundry plugin
+  with stable AC-IDs + a delimited `<!-- normative -->` region (the testable
+  requirements) + a sibling `acceptance-contract.yaml`. Templates ship with the foundry plugin
   (its `context/` kit — the canonical source; see `context/README.md`), not the workspace.
 - **Citation grammar** — the `[Doc:]`/`[Atom:]` forms; the grammar ships in the foundry plugin's kit.
 - **Releases** — `.foundry/releases/<id>/release.yaml` is the authoritative manifest (that exact

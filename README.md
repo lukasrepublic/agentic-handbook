@@ -42,7 +42,7 @@ human-readable specs            ← intent (PRDs, user stories) — specs/featur
 LLM-friendly functional specs   ← deterministic atomic specs with stable AC-IDs + designs
    + designs
         │
-frozen acceptance contracts     ← content-hashed, operator-signed — acceptance-contract.yaml
+Ready acceptance contracts      ← reviewed + committed (Definition of Ready) — acceptance-contract.yaml
 ```
 
 See the minimal worked example in
