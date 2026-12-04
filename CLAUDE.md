@@ -34,7 +34,8 @@ does: [`docs/CONVENTIONS.md` → Stage mode](docs/CONVENTIONS.md#stage-mode).
 
 - **Wiring** — the factory is the `foundry` plugin; its verbs are `/foundry:*`; `/foundry:doctor`
   must report `DOCTOR-GREEN`. See [Workspace and factory](docs/CONVENTIONS.md#workspace-and-factory-the-wiring).
-- **Session rule** — always start Claude Code at this root, never inside a hosted repo. See
+- **Session rule** — always start Claude Code at this root, never inside a hosted repo: the factory reads
+  the corpus, registry and manifest from the session directory. See
   [`docs/control-plane.md`](docs/control-plane.md).
 - **Multi-repo control plane** — hosted repos are gitignored siblings plus the
   `.claude/foundry-project.json` `repos{}` manifest, not submodules; single-repo by default. Read
@@ -46,7 +47,7 @@ does: [`docs/CONVENTIONS.md` → Stage mode](docs/CONVENTIONS.md#stage-mode).
 - **Citation grammar** — the `[Doc:]`/`[Atom:]` forms, from the plugin's kit. Same section.
 - **Releases** — `.foundry/releases/<id>/release.yaml` is the authoritative manifest;
   `specs/lifecycle/` is generated, never edited by hand. Same section.
-- **Git discipline** — one `atom/<id>` branch per atom, cut from `release/<version>`; one PR per
+- **Git discipline** — one `atom/<id>` branch per atom, cut from `release/<version>` (not `main`), PR to the release branch; one PR per
   release to `main` (hotfix excepted); delete a branch only after `origin` has the merge. See
   [Git discipline](docs/CONVENTIONS.md#git-discipline).
 - **Implementation-merge autonomy** — Regular (the operator reviews at the merge; default) or Lean
