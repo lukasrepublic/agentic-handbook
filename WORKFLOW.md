@@ -12,20 +12,19 @@ what each phase consumes/produces and where it lives in the workspace.
  0 INTAKE         fuzzy input → discovery → atomic spec          /foundry:intake
  1 SPEC-REVIEW    pre-lints + three fresh-context lenses,        /foundry:spec-review
                   one remediation round                          (mandatory; both-modes floor)
- 2 AUTHORIZE      freeze + sign the acceptance contract;         /foundry:authorize ·
-                  re-freeze a living, already-authorized spec    /foundry:amend
-                  without an operator step unless it widens a
-                  boundary. The **charter lane** — a one-page
-                  Goal/AC/Done-when/Escalate-when unit, no
-                  hash-freeze ceremony — is the DEFAULT lane
-                  under `noninteractive`/`interactive` posture;
-                  this factory lane is the non-default path for
-                  a `factory`-mode release.                     (front gate; NO skip)
+ 2 READY          spec meets the Definition of Ready: review      commit the spec
+                  done, testable acceptance criteria covered by
+                  checks, Done check defined; its current
+                  content is committed. No signing, no hash
+                  freeze, no amendments. The **charter lane** —
+                  a one-page Goal/AC/Done-when/Escalate-when
+                  unit — is the DEFAULT lane under
+                  `noninteractive`/`interactive` posture.        (front gate; NO skip)
  3 SHAPE          bundle atoms into a release manifest           /foundry:release
- 4 IMPLEMENT      build the atom against the frozen contract     /foundry:dispatch |
+ 4 IMPLEMENT      build the atom against the Ready spec          /foundry:dispatch |
                   or charter. Autonomous drivers:                mode-interactive ·
-                  `/foundry:mode-autonomous` drives one           /foundry:mode-autonomous ·
-                  authorized release's atoms through              /foundry:command-deck
+                  `/foundry:mode-autonomous` drives          /foundry:mode-autonomous ·
+                  one release's atoms through                     /foundry:command-deck
                   implementation now (per-wave fan-out);
                   `/foundry:command-deck` arms a recurring
                   watcher over a whole programme instead
@@ -42,9 +41,14 @@ what each phase consumes/produces and where it lives in the workspace.
                                                                  /foundry:deploy-status
 ```
 
-Two hard gates (**authorize**, **the floor**), one honest tail (**certify**, **sign-off**).
-Phase 2 is the boundary between "intent" and "authorized instruction set" — nothing past it
-is built without it.
+One hard gate (**the floor**), a Definition of Ready before work starts, one honest tail
+(**certify**, **sign-off**). Phase 2 is the boundary between "intent" and "Ready spec" — nothing
+past it is built without it.
+
+**A spec is for a NEW feature.** After the work is Done (every AC has a test, CI green, operator
+sign-off) and released, code and tests are the source of truth. A shipped spec is a frozen
+historical record: a later change gets a new spec, and specs are never reconciled back to code.
+Retired in foundry 1.20.0: `/foundry:authorize`, `/foundry:authorize-release`, `/foundry:amend`, `/foundry:drift-sweep`.
 
 ## Git discipline — one worktree/branch per atom, one PR per release to `main`
 
@@ -81,7 +85,7 @@ detail + the worked adopter example: the plugin's `docs/how-to/branching-and-cle
 | 0 | atomic spec (human-readable) | `specs/features/<product>/<domain>/<capability>/feat-*.md` |
 | 0–1 | LLM-friendly functional spec (AC-IDs, normative region) | same file (the `<!-- normative -->` region) |
 | 1 | review evidence | `.foundry/` (runtime, gitignored) — the review is content-bound to the spec's hash |
-| 2 | frozen acceptance contract | `…/acceptance-contract.yaml` (operator-signed `authorized:` block) |
+| 2 | Ready spec + acceptance contract | `…/acceptance-contract.yaml` (committed; `Status: Draft \| Ready \| Done` in the spec) |
 | 3 | release manifest | `.foundry/releases/<id>/release.yaml` (`<id>` is an `[a-z0-9-]+` slug — the factory resolves this exact path; a manifest anywhere else is never found). Companions alongside it: `specs.txt`, `dependency-graph.md`, `release-notes.md`. Optional field `integration_branch` names the release's own branch (e.g. `release/1.16.0`) — consumed by `/foundry:merge-when-green`'s base-branch refusal and the cut-release R→R2→tag flow. |
 | 3–4 | wave state (what one wave learned) | `.foundry/releases/<id>/state.yaml` — `decisions`/`artifacts`/`open_risks`/`amendments_needed` lists plus the optional scalar `next_action`, read FIRST by the next wave's `/foundry:intake` so it does not re-ask what is already known. `next_action` REPLACES on write, never accumulates; the four lists are merged, never overwritten. |
 | 4 | the PR + its checks | the code repo (the PR body carries `Spec: <path>` — the spec-link) |
@@ -93,30 +97,29 @@ detail + the worked adopter example: the plugin's `docs/how-to/branching-and-cle
 | — | architecture / ADRs | `docs/architecture/` |
 | 7–8 | learnings / status | `status-reports/`, the distill corpus |
 
-> **Atoms are authorized per-atom — "authorize the release once" is not a thing.** Each atom carries
-> its own frozen `acceptance-contract.yaml` from phase 2. `/foundry:authorize-release` records the
-> operator go-ahead for shipping a *wave*; it is not a substitute for the per-atom freeze.
+> **Each atom carries its own spec and `acceptance-contract.yaml`** from phase 2. Each Story (`atom`) is
+> Ready on its own.
 
 ## The WHAT ladder (refinement of intent)
 
 1. **Human-readable spec** — intent a human writes + reads (requirements, ACs in prose).
 2. **LLM-friendly functional spec** — the same atom made deterministic: stable AC-IDs, a
    delimited normative region, design-asset citations — the precise *instruction set* for the agent.
-3. **Frozen acceptance contract** — content-hashed observable checkpoints, operator-signed:
-   the binding definition of done that certification verifies against the running app.
+3. **Acceptance contract** — committed observable checkpoints:
+   the definition of done that certification verifies against the running app.
 
 ## Single-repo vs multi-repo
 
 - **Single repo:** specs + code together; the contract sits beside the spec.
 - **Multi-repo:** this workspace holds the specs/contracts; each code repo's
-  `.foundry/build-provenance.yaml` pins the workspace commit it was authorized against.
+  `.foundry/build-provenance.yaml` pins the workspace commit it was built against.
   Hosted repos are **gitignored sibling subdirs** declared in `.claude/foundry-project.json`
-  `repos{}`; the contract's `target_repo:` (hash-covered) names where the code lands. Full
+  `repos{}`; the contract's `target_repo:` names where the code lands. Full
   pattern: the plugin's `docs/how-to/multi-repo-control-plane.md`.
 
 ## Unsure what to do next?
 
 Consult this file, then the factory's verb reference (the plugin's
-`docs/VERBS-QUICK-REF.md`). The never-relaxed floor — front-authorization, the merge floor,
+`docs/VERBS-QUICK-REF.md`). The never-relaxed floor — the Definition of Ready, the merge floor,
 security review on sensitive surfaces, typed contracts + git discipline — holds in every
 mode; ceremony above it scales with the work.

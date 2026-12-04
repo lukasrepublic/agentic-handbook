@@ -1,6 +1,6 @@
 # Step 7 — Provenance + the citation graph
 
-**Goal.** Close the loop. Pin the merged code back to the exact authorized contracts, and
+**Goal.** Close the loop. Pin the merged code back to the spec commit it was built against, and
 materialize the citation graph so you can ask "what cites this?".
 
 ## You run
@@ -19,19 +19,15 @@ cat acme-links/.foundry/build-provenance.yaml
 `build-provenance.yaml` records, per atom, the cross-repo pin:
 
 ```yaml
-authorizations:
+specs:
   - spec_ref: specs/features/acme-links/resolve-redirect/feat-…-resolve-redirect.md
-    foundry_authorized_against: agentic-workspace@<commit>
-    spec_sha256:     <…>
-    contract_sha256: <…>
-    auth_seq: 1
-  # dashboard carries auth_seq: 2, supersedes: <…>  — the step-6 reauth-after-impl correction
+    spec_commit: agentic-workspace@<commit>   # the committed, Ready spec the code was built against
 ```
 
 The citation graph answers queries like "**what cites the PRD?**" → all four atom specs (the
 `[Doc: …PRD.md]` backlinks, materialized into an O(1) reverse index).
 
-That's the WHAT ↔ HOW-built loop, closed: **frozen, authorized specs** ⇄ **merged, certified code**,
+That's the WHAT ↔ HOW-built loop, closed: **committed, Ready specs** ⇄ **merged, certified code**,
 cross-repo-pinned and citation-indexed — checkable by anyone, instantly.
 
 ## Checkpoint
@@ -43,6 +39,6 @@ git checkout step-7   # provenance pinned; the flagship is complete
 ## You're done
 
 You built a real app from an empty repo to a governed, live-proven merge — and the gate blocked a
-broken seam, caught an over-specified contract, and drove a re-authorization along the way. That's
+broken seam, and caught an over-specified contract along the way. That's
 the framework working *as you'd use it on your own project*. The prompts you ran are all in
 [`PROMPTS.md`](../../specs/features/acme-links/PROMPTS.md).

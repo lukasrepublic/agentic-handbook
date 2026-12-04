@@ -2,8 +2,8 @@
 
 > **Status:** DRAFT (human-readable intent). This is the *WHAT* — the top of the WHAT
 > ladder. It is the input to `/foundry:intake`, which (with `/foundry:spec-author` +
-> `/foundry:spec-review`) refines it into atomic `feat-*.md` specs + a frozen
-> `acceptance-contract.yaml`. Co-authored with the operator; not yet authorized.
+> `/foundry:spec-review`) refines it into atomic `feat-*.md` specs + an
+> `acceptance-contract.yaml`. Co-authored with the operator; not yet Ready.
 > **"Acme Links"** is a deliberately-fictional demo brand (the industry-standard "Acme"
 > convention) — it signals "this is the example," not a real product.
 >
@@ -35,7 +35,7 @@ Three things ship from this PRD:
    work; the dashboard is just the first consumer.
 3. **The how-to series.** A linear, copy-along, 7-step tutorial; each step is its own
    `git checkout`-able committed checkpoint **and carries the verbatim prompts used.** Lives
-   in `agentic-handbook/docs/`. It teaches the full arc — *spec → design → authorize →
+   in `agentic-handbook/docs/`. It teaches the full arc — *spec → design → Ready →
    operator-driven build → kick off automated buildout → provenance* — including how to work
    with Claude Design and how to drive both the interactive and the autonomous postures.
 
@@ -116,7 +116,7 @@ System"** (created via `DesignSync create_project`). Fresh-not-reused because th
 - **The WHAT** — the design brief, the tokens spec, the per-component specs, and the pointer
   to the `claude.ai/design` project — lives in the handbook **with the Acme Links specs**
   (`specs/features/acme-links/design/`). It flows through the same ladder as any other spec:
-  intake → spec-author → audit → authorize.
+  intake → spec-author → audit → Ready.
 - **The compiled code** — the token CSS (`@theme`) + the shadcn-style React components the app
   imports — is produced during buildout in the app repo
   (`acme-links/src/design-system/`), synced from the Claude Design project.
@@ -140,9 +140,9 @@ an adopter runs.
 | **1** | Install + scaffold from template | clone `agentic-handbook` template → `claude plugin install foundry` → `/foundry:doctor` | The factory is wired; `DOCTOR-GREEN`. `/ping` proves the wiring. Scaffold = Next.js + Drizzle schema + design tokens (the "sprint-0" foundation, not an atom). |
 | **2** | Author specs + the spec review | `/foundry:intake` (+ the spec-author persona) → `/foundry:spec-review` | Fuzzy intent becomes 4 atomic vertical-slice specs — `auth`, `create-link`, **`resolve-redirect`**, `dashboard` — hardened by the three-lens review. |
 | **3** | Design the UI with Claude Design | `DesignSync` (`create_project` + sync) + `/design-sync`; design specs authored like any WHAT | A reusable design system (Tailwind v4 `@theme` tokens + shadcn-style components) lives in the "Acme Links — Design System" project and as authored specs; the dashboard's look is designed *before* it's built. Includes the **two-surface design-audit gate** (`DESIGN-AUDIT-PROMPT.md`) — **Surface A** in Claude Design (visual/subjective: hierarchy, polish, brand, rendered responsive) + **Surface B** native here (objective conformance: token/WCAG/ARIA/semantics/targets, committed diffs, optional `chrome-devtools` screenshots). Both Blocker/Risk/Confirmed, looped to convergence/plateau; APPROVED only when both converge with zero open Blockers. The design-side peer of `/foundry:spec-review`. |
-| **4** | Authorize specs + design | `/foundry:authorize` (or `/foundry:authorize-release` for the batch) | The operator signs every contract; `spec_sha256` + `contract_sha256` freeze. An un-authorized spec/design never reaches `main`. |
+| **4** | Make specs + design Ready | `/foundry:spec-review`, then commit | Each spec meets the Definition of Ready (review done, testable ACs covered by checks, Done check defined) and its current content is committed. No signing, no hash freeze. |
 | **5** | 🔴 Operator-driven command-center → the floor BLOCKS → fix → merge | `/foundry:mode-interactive`; the contract journeys as floor checks | **The money shot.** The operator drives the `resolve-redirect` atom by hand. The first pass ships `GET /r/:slug` as a `200 'ok'` stub → the contract journey expects `302` → **RED → merge REFUSED**. The operator wires the real DB lookup + `302` → **GREEN** → merge. `status ≠ functional`, proven and fixed in one accountable context. |
-| **6** | Kick off the fully automated buildout | `/foundry:mode-autonomous` | With specs + design authorized, the operator launches the autonomous driver; the remaining atoms (`auth`, `create-link`, **`dashboard` consuming the design system**) build → walk → merge with no per-atom turn. |
+| **6** | Kick off the fully automated buildout | `/foundry:mode-autonomous` | With specs + design Ready, the operator launches the autonomous driver; the remaining atoms (`auth`, `create-link`, **`dashboard` consuming the design system**) build → walk → merge with no per-atom turn. |
 | **7** | Provenance + citation graph | the build-provenance convention, `/foundry:report-citation-graph` | Each merged atom carries `.foundry/build-provenance.yaml` pinning the workspace commit; the citation graph answers "what cites this contract / this design token?". |
 
 ### 4.1 Every prompt, captured (a hard requirement)
@@ -156,7 +156,7 @@ these blocks is the **prompt library** at `PROMPTS.md` (every prompt, per step, 
 
 ### 4.2 The deliberately-broken seam (step 5 — the money shot)
 
-- **The contract is correct.** The authorized `acceptance-contract.yaml` checkpoint for the
+- **The contract is correct.** The committed `acceptance-contract.yaml` checkpoint for the
   redirect seam expects: `GET /r/:slug` → **HTTP 302** with `Location` = the original URL.
 - **The first implementation is honestly incomplete.** The `GET /r/:slug` handler returns a
   hardcoded `new Response('ok')` (HTTP 200) — the route exists, the app compiles, the PR is
@@ -167,7 +167,7 @@ these blocks is the **prompt library** at `PROMPTS.md` (every prompt, per step, 
   merge is **blocked** by a machine-derived PASS that was never earned — not by a human
   noticing.
 - **The fix is the payoff.** The operator replaces the stub with a real DB lookup +
-  `clicks++` + `302`. The walk re-runs GREEN, and the *same* gate that blocked now authorizes
+  `clicks++` + `302`. The walk re-runs GREEN, and the *same* gate that blocked now admits
   the merge. RED→GREEN, visible and reproducible.
 
 > Placing this in the **operator-driven** step (5) is deliberate: the human *witnesses* the
@@ -203,7 +203,7 @@ agentic-workspace/              (PRIVATE — operator's orchestration plane; dog
 └── agentic-handbook/           (the WHAT — public template an adopter clones)
     ├── specs/features/acme-links/
     │   ├── …/feat-*.md                       ← atomic app specs (from intake, step 2)
-    │   ├── …/acceptance-contract.yaml        ← frozen at authorize (step 4)
+    │   ├── …/acceptance-contract.yaml        ← committed when Ready (step 4)
     │   └── design/                           ← the design system WHAT: brief, tokens spec,
     │                                            component specs, claude.ai/design project ref
     └── docs/sample-app/                       ← this PRD + the 7-step how-to series (+ prompts)

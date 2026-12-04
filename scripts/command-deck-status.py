@@ -193,7 +193,7 @@ def corpus_coverage(root: Path) -> tuple[list[str], str | None]:
     """Specs referenced by NO release manifest.
 
     §7 of the tick prompt: prove the denominator covers the corpus. One programme read
-    226/226 - 100% for six consecutive ticks while three authorized items sat outside every
+    226/226 - 100% for six consecutive ticks while three Ready items sat outside every
     manifest.  Returns (unreferenced_specs, undecidable_reason).
     """
     specs_dir = root / "specs" / "features"
@@ -259,16 +259,6 @@ def measure(root: Path, programme: str, state_path: Path) -> dict:
         elif stage in DONE_WITHOUT_LIVE_SURFACE:
             done.append(atom_id)
 
-    auth_drift = [
-        f"{a['id']}: authorized at auth_seq {a.get('auth_seq')}, branch built against "
-        f"{a.get('built_against')}"
-        for a in entries.values()
-        if a.get("stage") in ("pr-open", "dispatched")
-        and a.get("auth_seq") is not None
-        and a.get("built_against") is not None
-        and a["auth_seq"] != a["built_against"]
-    ]
-
     started = parse_ts(state.get("started_at"), "started_at")
     now = now_utc()
     elapsed = (now - started) if started else None
@@ -308,7 +298,6 @@ def measure(root: Path, programme: str, state_path: Path) -> dict:
         "merged_not_applied": not_done_because_unapplied,
         "unmeasured": unmeasured,
         "outside_denominator": outside,
-        "auth_seq_drift": auth_drift,
         "started_at": state.get("started_at"),
         "elapsed_seconds": int(elapsed.total_seconds()) if elapsed else None,
         "rate_per_day": round(rate, 2) if rate else None,
@@ -360,10 +349,6 @@ def render(m: dict) -> None:
             f"  OUTSIDE THE DENOMINATOR  {len(m['outside_denominator'])} state entr(ies) absent "
             "from the manifest: " + ", ".join(m["outside_denominator"])
         )
-    if m["auth_seq_drift"]:
-        print(f"  AUTH_SEQ DRIFT  {len(m['auth_seq_drift'])} — re-run the CURRENT contract:")
-        for line in m["auth_seq_drift"]:
-            print(f"    - {line}")
     if m["corpus_undecidable"]:
         print(f"  CORPUS COVERAGE  UNMEASURED — {m['corpus_undecidable']}")
     elif m["unreferenced_specs"]:

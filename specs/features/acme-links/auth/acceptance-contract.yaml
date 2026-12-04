@@ -1,6 +1,5 @@
 # Acceptance contract — sibling of feat-handbook-acme-links-auth.md. Production-grade (post-audit).
 spec_ref: specs/features/acme-links/auth/feat-handbook-acme-links-auth.md
-spec_sha256: "0000000000000000000000000000000000000000000000000000000000000000"  # /foundry:authorize fills this
 scope:
   allowed_paths:
     - "src/app/(auth)/**"
@@ -76,13 +75,3 @@ checkpoints:
       value: "429"
       baseline: none
 target_repo: app        # the acme-links code repo (repos.app in the workspace manifest)
-# === FOUNDRY-AUTHORIZED-TRAILER (excluded from contract_sha256) ===
-authorized:
-  operator_id: op_lukas
-  authorized_at: 2026-07-31T17:04:53Z
-  auth_seq: 2
-  supersedes: 928be1f07a3989228c6ac18ce9c077b7bec662b137920a040b68e743b15fff44
-  spec_sha256: 904bfea09118a247284c5263a3118697eb2150836e954b4e74b14b7f564ee9c2
-  contract_sha256: 66a919fb037714f0869712d1f70b73b1592299d54d83e75ea2ae58bc40f94f0d
-  merge_autonomy_mode: regular
-  reauth_after_impl: true

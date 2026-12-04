@@ -117,11 +117,11 @@ rules step 0 declared. Declaring is not granting; accepting the dialog is what g
 ## The loop
 
 ```
-/foundry:intake → /foundry:spec-review → /foundry:authorize → /foundry:dispatch
+/foundry:intake → /foundry:spec-review → (Ready: commit the spec) → /foundry:dispatch
       → the merge floor (your CI + branch protection) → /foundry:certify-local → your sign-off
 ```
 
-Two hard gates (authorize, the floor), one honest tail (certify, sign-off). The full
+One hard gate (the floor), a Definition of Ready before work starts, one honest tail (certify, sign-off). The full
 orchestration + artifact registry: [`WORKFLOW.md`](WORKFLOW.md).
 
 ## Layout — one workspace, N repos
@@ -136,7 +136,7 @@ repo with its own history, PRs, CI and merge floor. The factory dispatches work 
 ├── CLAUDE.md · WORKFLOW.md                  governance + the SDLC pipeline
 ├── .claude/
 │   ├── settings.json                        the wiring (enabledPlugins → the factory)
-│   ├── foundry-operators.json               who is allowed to authorize
+│   ├── foundry-operators.json               who the operators are
 │   └── foundry-project.json   ◀── THE MANIFEST. repos{} maps a dispatch key → a path below.
 ├── specs/
 │   ├── features/<product>/…                 the WHAT: feat-*.md + acceptance-contract.yaml
@@ -148,7 +148,7 @@ repo with its own history, PRs, CI and merge floor. The factory dispatches work 
 ├── api/                                 ◀── git repo #2 — GITIGNORED. Not a submodule.
 │   ├── .git/                                its own history, branches, PRs, CI, merge floor
 │   ├── src/…                                the HOW-built: your application code
-│   └── .foundry/build-provenance.yaml       pins the repo-#1 commit that authorized this atom
+│   └── .foundry/build-provenance.yaml       pins the repo-#1 commit this atom was built against
 │
 └── infra/                               ◀── git repo #3 — GITIGNORED. Same deal.
     ├── .git/
@@ -162,7 +162,7 @@ Three git repositories, one directory tree. The boundaries are the point:
 - **Each hosted repo keeps a fully independent history.** No submodule pointer, no entangled
   histories, no `git submodule update`.
 - **The link runs the other way.** Each built atom writes `.foundry/build-provenance.yaml` *in the
-  code repo*, pinning the workspace commit whose frozen contract authorized it — traceability
+  code repo*, pinning the workspace commit of the Ready spec it was built against — traceability
   without coupling.
 - **The factory is not in this tree.** The plugin installs under `~/.claude/plugins/…`; upgrading
   it touches nothing above.

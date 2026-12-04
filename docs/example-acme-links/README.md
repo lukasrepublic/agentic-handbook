@@ -24,7 +24,7 @@ surface the gate cares about.
 
 - **Stack:** Next.js (App Router) + TypeScript · Postgres + Drizzle · Better Auth (email+password)
   · Tailwind v4 + a design system built in Claude Design.
-- **Atoms** (vertical slices, each authorized + gate-walked): `auth` · `create-link` ·
+- **Atoms** (vertical slices, each Ready + gate-walked): `auth` · `create-link` ·
   `resolve-redirect` (the money shot) · `dashboard`.
 
 ## The steps
@@ -34,7 +34,7 @@ surface the gate cares about.
 | [1](step-1-scaffold.md) | Install + scaffold from the template | `step-1` |
 | [2](step-2-specs.md) | Author specs + the spec review | — |
 | [3](step-3-design.md) | Design the UI with Claude Design (two-surface audit) | — |
-| [4](step-4-authorize.md) | Authorize the acceptance contracts | — |
+| [4](step-4-authorize.md) | Make the specs Ready (Definition of Ready) | — |
 | [5](step-5-money-shot.md) | **The money shot** — the floor blocks a broken seam, then admits the fix | `step-5` |
 | [6](step-6-autonomous.md) | Kick off the autonomous buildout | `step-6` |
 | [7](step-7-provenance.md) | Provenance + the citation graph | `step-7` |
@@ -54,7 +54,7 @@ and a `claude.ai/design` login for step 3.
 If you'd rather read what actually happened before doing it yourself,
 [**The full journey — how Acme Links was actually built**](BUILD-JOURNEY.md) is the build log:
 every command and prompt in order, from empty workspace through requirements, audits,
-authorization, buildout and security review, to the provenance pin — including the three security
+the Definition of Ready, buildout and security review, to the provenance pin — including the three security
 Blocks caught before merge and the two defects found by *running* things that reading had missed.
 
 ## Reading the finished build instead

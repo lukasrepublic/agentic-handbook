@@ -23,7 +23,7 @@ acme-handbook/                           ◀── git repo #1 — the control p
 ├── CLAUDE.md · WORKFLOW.md                  governance + the SDLC pipeline
 ├── .claude/
 │   ├── settings.json                        the wiring: enabledPlugins → the factory
-│   ├── foundry-operators.json               who is allowed to authorize
+│   ├── foundry-operators.json               who the operators are
 │   └── foundry-project.json   ◀── THE MANIFEST. repos{} maps a dispatch key → a path below.
 ├── specs/
 │   └── features/<product>/…                 the WHAT: feat-*.md + acceptance-contract.yaml
@@ -33,7 +33,7 @@ acme-handbook/                           ◀── git repo #1 — the control p
 ├── api/                                 ◀── git repo #2 — GITIGNORED. Not a submodule.
 │   ├── .git/                                its own history, branches, PRs, CI, merge floor
 │   ├── src/…                                the HOW-built
-│   └── .foundry/build-provenance.yaml       pins the repo-#1 commit that authorized each atom
+│   └── .foundry/build-provenance.yaml       pins the repo-#1 commit each atom was built against
 │
 ├── web/                                 ◀── git repo #3 — GITIGNORED.
 │   └── .git/ · src/…
@@ -48,7 +48,7 @@ The boundaries are the whole design:
 |---|---|
 | **`git status` here never shows your code** | Hosted repos are root-anchored gitignore entries. The control plane cannot accidentally commit your app. |
 | **Each repo keeps an independent history** | No submodule pointer, no `git submodule update`, no entangled histories. Clone one on its own and it is a completely normal repo. |
-| **The link runs code → specs, not specs → code** | Each built atom writes `.foundry/build-provenance.yaml` *in the code repo*, pinning the control-plane commit whose frozen contract authorized it. Traceability without coupling. |
+| **The link runs code → specs, not specs → code** | Each built atom writes `.foundry/build-provenance.yaml` *in the code repo*, pinning the control-plane commit of the Ready spec it was built against. Traceability without coupling. |
 | **The factory is not in this tree** | The plugin installs under `~/.claude/plugins/…` and resolves via `${CLAUDE_PLUGIN_ROOT}`. Upgrading it changes nothing above. |
 
 ### Why gitignored siblings instead of git submodules
@@ -79,7 +79,7 @@ lives at the control-plane root:
 
 | What the factory needs | Where it lives | If you start in `api/` |
 |---|---|---|
-| Operator registry | `.claude/foundry-operators.json` | **Missing** → authorization fails closed; nothing can be frozen. |
+| Operator registry | `.claude/foundry-operators.json` | **Missing** → a contract's `operator_id` cannot resolve. |
 | The repo manifest | `.claude/foundry-project.json` → `repos{}` | **Missing** → `target_repo` resolves to nothing; dispatch has no venue. |
 | Your specs + contracts | `specs/features/…` | **Not there** — the code repo holds code, not the WHAT. |
 | Workspace governance + hooks | `CLAUDE.md`, `.claude/hooks/` | **Not applied** — your workspace's own guards do not fire. |
@@ -97,15 +97,15 @@ both outcomes are bad in different ways:
   governed.
 
 Either way, a session started inside a hosted repo is not "the factory with a narrower view." It is
-a session **with none of your governance**, and it will let an agent write code that no frozen
-contract authorized.
+a session **with none of your governance**, and it will let an agent write code that no Ready
+spec covers.
 
 > **A preflight check now detects the user-wide case.** `/foundry:doctor`'s sixth probe
 > (`feat-foundry-control-plane-preflight`, shipped in agentic-foundry v1.1.0) is
-> an operator-invoked doctor check, not an authorization gate: it convicts a session rooted in
+> an operator-invoked doctor check, not a gate: it convicts a session rooted in
 > the wrong place — or a dangling `repos{}` entry — only when an operator runs `/foundry:doctor`,
 > keeps that command's `--session-start` fail-open contract (a warning only; the session still
-> continues), and does not change the authorize-time five-floor degradation described in §4. The
+> continues), and does not change the `target_repo` behavior described in §4. The
 > rule above — always start at the control plane — remains the practice that prevents the
 > mistake in the first place, not something a gate enforces for you.
 
@@ -119,7 +119,7 @@ it all from one session, at the top.
   one Claude session, opened at the control plane
         │
         ├── read/write specs           →  ./specs/…                (repo #1, you commit)
-        ├── /foundry:authorize         →  freezes a contract       (repo #1, PR + merge)
+        ├── spec-review + commit       →  spec is Ready            (repo #1, PR + merge)
         ├── /foundry:dispatch          →  worker enters ./api/     (repo #2, its own branch)
         │                                 …or ./infra/            (repo #4)
         └── each PR faces THAT repo's merge floor, not this one's
@@ -167,8 +167,8 @@ claude plugin install foundry@agentic-foundry
 > chasing it with a fifth catch.
 
 Edit `.claude/foundry-operators.json` — replace the example with your real id. This is
-load-bearing, not paperwork: every frozen contract names an `operator_id`, and the freeze
-fail-closes if the id does not resolve here.
+load-bearing, not paperwork: every contract names an `operator_id`, and the id
+must resolve here.
 
 ```json
 {
@@ -196,10 +196,9 @@ at doctor time too: `/foundry:doctor`'s sixth probe (`feat-foundry-control-plane
 shipped in agentic-foundry v1.1.0) reads `repos{}` and reports any entry whose path does not
 resolve.
 
-It is an operator-invoked doctor check, not an authorization gate: it convicts only at doctor
-time, keeps `--session-start`'s fail-open contract, and leaves the authorize-time floors below
-unchanged — an unresolved `target_repo` still skips five grounding floors and freezes anyway
-(§4).
+It is an operator-invoked doctor check, not a gate: it convicts only at doctor
+time, keeps `--session-start`'s fail-open contract, and leaves the `target_repo` behavior below
+unchanged (§4).
 
 Adding entries only for repos that exist remains the practice that avoids tripping either check.
 
@@ -266,8 +265,7 @@ That green attests the wiring, not the registration — `/foundry:doctor`'s chec
 read `repos{}` at all, and its new sixth probe is still narrow: it confirms the `path` above
 resolves to an existing directory, nothing more. It does not confirm the key name is what a
 contract's `target_repo` will actually reference, or that `kind`, `role`, `boot_command`, or any
-other field is correct. A mistake outside that one narrow check still surfaces only later, at
-authorize time (§4).
+other field is correct. A mistake outside that one narrow check still surfaces only later, when work is dispatched (§4).
 
 ### Step 5 — repeat for every other repo
 
@@ -290,12 +288,12 @@ Re-run `/foundry:doctor` after each — a green result attests the wiring, not t
 As of agentic-foundry v1.1.0, `/foundry:doctor`'s sixth probe does catch an uncloned or
 mistyped `path` in an entry you already added — that surfaces at doctor time now, `DOCTOR-RED`,
 naming the key. What it cannot catch: a `repos{}` **key name** that does not match what a
-contract's `target_repo` will later reference — that mismatch surfaces only at authorize time,
-as the degraded `warn:` / `SKIPPED` lines described above (§4), because doctor only validates
+contract's `target_repo` will later reference — that mismatch surfaces only later,
+as the grounding warnings described above (§4), because doctor only validates
 entries that exist, not the strings your contracts will use.
 
-The remedy: register only repos you have already cloned, and read those `warn:` lines in the
-authorize dry-run before you confirm — a practice, not a control.
+The remedy: register only repos you have already cloned, and read any `warn:` lines the factory prints
+before you start work — a practice, not a control.
 
 ### Step 6 — give each code repo a merge floor
 
@@ -323,8 +321,8 @@ The loop, with the multi-repo parts called out. All of it from the one session a
         │       target_repo: api
         │       scope.allowed_paths: ["src/routes/**", "src/db/**"]
         ▼
-/foundry:authorize         the operator signs; spec_sha256 + contract_sha256 freeze
-        │                  (this is a PR in the CONTROL PLANE; merging it IS the authorization)
+Ready                      review done, testable ACs covered by checks, Done check defined
+        │                  (commit the spec — a PR in the CONTROL PLANE; no signing, no hash freeze)
         ▼
 /foundry:dispatch          a worker enters ./api/, on its own branch, confined to allowed_paths
         ▼
@@ -344,16 +342,16 @@ Two rules that keep this honest:
   to get this wrong fail in **opposite** directions, which is worth knowing before it happens:
   - **`target_repo` absent** → the paths ground against the control plane, where `src/` does not
     exist, so the scope matches nothing — and a scope that matches nothing constrains nothing.
-    Authorization **refuses this, by design**: *"matches ZERO paths under the venue root"*.
+    The factory **refuses this, by design**: *"matches ZERO paths under the venue root"*.
   - **`target_repo` present but unresolvable** (misspelled, or not cloned) → there is no venue
-    root to ground against, so authorization **degrades rather than refuses**. Five floors —
+    root to ground against, so the factory **degrades rather than refuses**. Five floors —
     surface⊆scope, doctor-row baseline, system-grounding, `allowed_paths` grounding, and
     checkpoint-locator grounding — each print a `warn: … degraded` / `SKIPPED` line and are
-    skipped, and the contract still freezes and still increments `auth_seq`.
+    skipped, and work still proceeds.
 
-  The rationale for the second is sound (never wedge a freeze on a checkout you simply have not
+  The rationale for the second is sound (never wedge work on a checkout you simply have not
   made yet), but it means **a typo and a not-yet-cloned repo look identical**. Read the `warn:`
-  lines in the authorize dry-run before you confirm; an unexpected degrade is a manifest defect.
+  lines before you start work; an unexpected degrade is a manifest defect.
 
 ---
 
@@ -386,9 +384,9 @@ manifest, and hosted repos are untouched; the plugin is not in your tree.
 |---|---|
 | No `/foundry:*` verbs | Session started in a hosted repo, or the plugin is not installed. `cd` to the control plane. |
 | `DOCTOR-RED`, operator registry | `.claude/foundry-operators.json` still has `op_example`, or the id in a contract is not a key in it. |
-| A `repos{}` entry points at nothing | **`/foundry:doctor` catches a bad `path` now** — its sixth probe reads `repos{}` and reports `DOCTOR-RED`, naming the key, but only if you actually run it (an operator-invoked check, not a gate). Skip that step, or the mismatch is a key name rather than a path, and it surfaces later, at authorize time, as `warn: … degraded` lines (see the row below). |
-| Authorize prints *"matches ZERO paths under the venue root"* | `target_repo` is **absent**, so the scope grounded against the control plane, where `src/` does not exist. Add the key. This one fails closed. |
-| Authorize prints several `warn: … degraded` / `SKIPPED` lines | `target_repo` is **present but unresolvable** — misspelled, or the repo is not cloned. Five grounding floors were skipped and the freeze proceeded anyway. Fix the manifest and re-authorize. |
+| A `repos{}` entry points at nothing | **`/foundry:doctor` catches a bad `path` now** — its sixth probe reads `repos{}` and reports `DOCTOR-RED`, naming the key, but only if you actually run it (an operator-invoked check, not a gate). Skip that step, or the mismatch is a key name rather than a path, and it surfaces later as `warn: … degraded` lines (see the row below). |
+| The factory prints *"matches ZERO paths under the venue root"* | `target_repo` is **absent**, so the scope grounded against the control plane, where `src/` does not exist. Add the key. This one fails closed. |
+| The factory prints several `warn: … degraded` / `SKIPPED` lines | `target_repo` is **present but unresolvable** — misspelled, or the repo is not cloned. Five grounding floors were skipped and work proceeded anyway. Fix the manifest and re-run. |
 | The control plane wants to commit your app's files | The gitignore entry is missing or not root-anchored. Use `/api/`, not `api/`. |
 | Journeys cannot reach the app | Check `repos.<key>.boot_command` first — as of agentic-foundry v1.1.0 it is the **first-precedence** boot recipe; the **stack profile's** `app_exercise_binding.boot` is only the fallback when the manifest declares nothing usable. See the certification how-to. |
 

@@ -1,34 +1,32 @@
-# Step 4 — Authorize the acceptance contracts
+# Step 4 — Make the specs Ready
 
-**Goal.** Freeze and operator-sign each atom's contract. This is the **front-authorization gate** —
-the load-bearing v1 safety action. An un-authorized spec can *never* reach `main` (no skip).
+**Goal.** Bring each Story's (`atom`) spec to the **Definition of Ready** (`ready`), then commit it.
+Implementation starts only when the spec is Ready and its current content is committed.
+
+> The file name keeps the old "authorize" word so existing links stay valid. The step itself no longer
+> has an authorization or signing action. `/foundry:authorize` is retired (foundry 1.20.0).
 
 ## You run
 
 ```bash
-/foundry:authorize        # auth · create-link · resolve-redirect · dashboard
-#   for each atom: displays the scope + the live-seam checkpoints you are signing,
-#   gets your explicit per-atom confirmation, then freezes spec_sha256 + contract_sha256.
+/foundry:spec-review      # auth · create-link · resolve-redirect · dashboard
+#   for each Story: review the spec, then check the Definition of Ready (below).
+git add specs/ && git commit -m "spec: acme-links stories ready"
 ```
 
 ## What to expect
 
-For each atom the gate prints the exact checkpoints — the PASS criteria — and asks you to confirm.
-On `--yes` it writes a signed `authorized:` block below a sentinel in the contract:
+A spec is **Ready** when all three are true:
 
-```yaml
-authorized:
-  operator_id: op_lukas
-  auth_seq: 1
-  spec_sha256:     <hash of the spec's normative region>
-  contract_sha256: <hash of the contract-proper>
-  merge_autonomy_mode: regular
-```
+- the spec-review is done;
+- every acceptance criterion is testable and is covered by a check;
+- the Done check is defined.
 
-An audit-trail entry is recorded. From here the floor and certification verify every change against these frozen
-hashes — change the spec after authorizing and the merge is blocked until you **re-authorize**.
+Set `Status: Ready` in the spec and commit its current content. There is no hash freeze, no signed
+block, and no sequence number. The commit is the record of what was agreed.
 
-> **Why confirm by hand?** The operator's explicit yes — having seen the exact checkpoints — *is*
-> the front-funnel authority. The agent never self-confirms.
+> **Status: Draft | Ready | Done.** After Done the spec is not edited. A later change gets a new spec.
+
+The floor (branch protection + required CI) still checks every change before merge.
 
 **Next:** [Step 5 — the money shot](step-5-money-shot.md).

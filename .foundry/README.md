@@ -7,13 +7,13 @@ gitignored.
 What lands here over time:
 
 - **Review + audit evidence** (e.g. `security-audit.jsonl`, review ledgers) — append-only
-  runtime records, gitignored; the durable ledger of *approvals* is git history itself (an
-  authorized contract is a tracked file merged to `main`).
+  runtime records, gitignored; the durable ledger of *approvals* is git history itself (a
+  Ready spec is a tracked file committed to `main`).
 - **Certification + release state** — per-release evidence the verbs read back.
 - **`build-provenance.yaml`** — *not here*: that file is emitted in the **code repo** at PR
-  time, pinning the workspace commit its atom was authorized against. In a single-repo
+  time, pinning the workspace commit its atom was built against. In a single-repo
   setup where workspace and code coincide, it appears at the repo root's `.foundry/`.
 
 The rule of thumb: **nothing in `.foundry/` is hand-edited, and nothing load-bearing for
-authorization lives only here.** If you delete this directory you lose local runtime
-evidence, not authority — contracts, specs, and git history carry the authority.
+the record lives only here.** If you delete this directory you lose local runtime
+evidence, not the record — contracts, specs, and git history carry the authority.

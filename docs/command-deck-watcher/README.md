@@ -12,7 +12,7 @@
 
 A single prompt, re-fired on a schedule, treating a release manifest as a work queue. Each firing is
 a **tick**: re-measure state from disk, dispatch what the dependency graph has unblocked, verify
-what finished, land what passes, report in a fixed shape. Hand it one authorized programme and walk
+what finished, land what passes, report in a fixed shape. Hand it one Ready programme and walk
 away.
 
 You can arm it **today**, on this workspace, with no capability built at all. Everything it needs
@@ -173,8 +173,8 @@ The learnings sweep surfaced several clusters that look tempting and were left o
 - **Shell-in-YAML quoting traps** (`printf` newline mangling, `sed` bracket negation, the zsh
   `$VAR[` subscript, control characters in YAML surfaces, nested `zsh -c` quoting). Collapsed into
   the one §0b clause about instruments that under-scan silently.
-- **Frozen-contract amendment mechanics** and `allowed_paths` scope-grant semantics. Excellent
-  rules, but they presuppose a particular freeze/re-authorization model.
+- **Spec-freeze mechanics** and `allowed_paths` scope-grant semantics. Excellent
+  rules, but they presuppose a particular freeze model.
 - **Artifact-production conventions** (diagram verification, output locations, version literals).
   Portable in spirit; none is a tick-loop failure.
 - **Project records naming specific infrastructure.** Not portable by construction — that is what

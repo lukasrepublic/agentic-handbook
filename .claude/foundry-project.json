@@ -7,7 +7,7 @@
     "description": "REPLACE-ME — one line: what this project is, who it's for. (This workspace is the control plane; the product/infra repos it builds are hosted as gitignored siblings, see repos{} + docs/control-plane.md.)"
   },
   "repos": {
-    "//": "ADD AN ENTRY ONLY ONCE THE REPO IS CLONED. Nothing validates repos{} today — /foundry:doctor's five checks do not read it — and a dangling entry does not fail loudly later: it makes /foundry:authorize skip five grounding floors with a printed 'warn: ... degraded' line and freeze the contract anyway. See docs/control-plane.md section 4.",
+    "//": "ADD AN ENTRY ONLY ONCE THE REPO IS CLONED. Nothing validates repos{} today — /foundry:doctor's five checks do not read it — and a dangling entry does not fail loudly later: it makes the factory skip grounding floors with a printed 'warn: ... degraded' line and carry on. See docs/control-plane.md section 4.",
     "workspace": {
       "path": ".",
       "kind": "workspace",

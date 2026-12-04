@@ -10,7 +10,7 @@ Find them at `${CLAUDE_PLUGIN_ROOT}/context/` (e.g. the version-pinned plugin ca
 - `feat-spec-template.md` — the atomic spec template (Requirement/Invariant + EARS + prior-art + normative region)
 - `acceptance-contract-template.yaml` — the sibling acceptance contract
 - `charter-template.md` — the one-page unit of work for the charter lane (Goal / Acceptance
-  criteria / Done when / Escalate when / Scope / Amendments), the DEFAULT lane under
+  criteria / Done when / Escalate when / Scope), the DEFAULT lane under
   `noninteractive`/`interactive` posture — no hash-freeze ceremony, committed as its own record
 - `branch-discipline.md` — the canonical worktree/branch rules (one worktree per atom, atom PRs
   target the release branch, one PR per release to `main`), cited by reference from

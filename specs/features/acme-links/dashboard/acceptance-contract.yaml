@@ -1,7 +1,6 @@
 # Acceptance contract — sibling of feat-handbook-acme-links-dashboard.md. Production-grade (post-audit).
 # AC-DASH-2 makes ownership isolation ATTRIBUTABLE: B's links visible in A's dashboard must be 0 (a no-WHERE leak → RED).
 spec_ref: specs/features/acme-links/dashboard/feat-handbook-acme-links-dashboard.md
-spec_sha256: "0000000000000000000000000000000000000000000000000000000000000000"  # /foundry:authorize fills this
 scope:
   allowed_paths:
     - "src/app/dashboard/**"
@@ -63,13 +62,3 @@ checkpoints:
       value: 1
       baseline: none
 target_repo: app        # the acme-links code repo (repos.app in the workspace manifest)
-# === FOUNDRY-AUTHORIZED-TRAILER (excluded from contract_sha256) ===
-authorized:
-  operator_id: op_lukas
-  authorized_at: 2026-07-31T17:04:54Z
-  auth_seq: 3
-  supersedes: 8327c082ddfd815bbe01359cb4f8ff935030383a669207b8ca9bd402c0c75e8b
-  spec_sha256: e93600e07de971481a61e6d355b96393e4470d69c69cbc9f3a95fcc598ba539d
-  contract_sha256: 23b9b889845fb94689dddbc719381f49c7501e89589d1d6edb1e271e6a4b25d9
-  merge_autonomy_mode: regular
-  reauth_after_impl: true

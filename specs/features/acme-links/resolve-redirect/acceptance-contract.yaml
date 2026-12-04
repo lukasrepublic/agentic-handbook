@@ -1,7 +1,6 @@
 # Acceptance contract — sibling of feat-handbook-acme-links-resolve-redirect.md. Production-grade (post-audit).
 # AC-RESOLVE-1 is the MONEY-SHOT checkpoint: pre-change → RED on the 200-stub (and on a wrong-target redirect), GREEN on the real lookup.
 spec_ref: specs/features/acme-links/resolve-redirect/feat-handbook-acme-links-resolve-redirect.md
-spec_sha256: "0000000000000000000000000000000000000000000000000000000000000000"  # /foundry:authorize fills this
 scope:
   allowed_paths:
     - "src/app/r/**"
@@ -55,13 +54,3 @@ checkpoints:
       value: 'no-store'
       baseline: none
 target_repo: app        # the acme-links code repo (repos.app in the workspace manifest)
-# === FOUNDRY-AUTHORIZED-TRAILER (excluded from contract_sha256) ===
-authorized:
-  operator_id: op_lukas
-  authorized_at: 2026-07-31T17:04:54Z
-  auth_seq: 2
-  supersedes: 9e8c1976f9518f2007c5a73e836c0413be470a2f09cbbc8b82a8732cb2e46943
-  spec_sha256: 1549ec319ca886f5238d574e0ca30bf932499ef87710d7af547e2d0ece6bc419
-  contract_sha256: 5d9788dd9644599cd08ef85347da72391c805c79eba699b03f2d5eb6c247a5ba
-  merge_autonomy_mode: regular
-  reauth_after_impl: true
