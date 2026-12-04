@@ -143,7 +143,7 @@ VERIFICATION
   could not be evaluated must say UNMEASURED in words; never let it render as 0 or null.
 - SWEEP BEFORE CLAIMING CLASS OR SINGLETON. Both have been wrong. Report the count FOUND
   and the count FIXED; if they differ, say why — an unfixed remainder inside something you
-  just re-signed reads as reviewed.
+  just re-checked reads as reviewed.
 - DERIVE MEMBERSHIP AND STATUS FROM PARSED STRUCTURED FIELDS, never a grep. A grep matches
   the comment documenting the removal, the fix, or the exclusion.
 

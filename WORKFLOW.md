@@ -90,7 +90,7 @@ detail + the worked adopter example: the plugin's `docs/how-to/branching-and-cle
 |---|---|---|
 | 0 | atomic spec (human-readable) | `specs/features/<product>/<domain>/<capability>/feat-*.md` |
 | 0–1 | LLM-friendly functional spec (AC-IDs, normative region) | same file (the `<!-- normative -->` region) |
-| 1 | review evidence | `.foundry/` (runtime, gitignored) — the review is content-bound to the spec's hash |
+| 1 | review evidence | `.foundry/` (runtime, gitignored) — the review applies to the spec content it read; a later edit needs a new review |
 | 2 | Ready spec + acceptance contract | `…/acceptance-contract.yaml` (committed; `Status: Draft \| Ready \| Done` in the spec) |
 | 3 | release manifest | `.foundry/releases/<id>/release.yaml` (`<id>` is an `[a-z0-9-]+` slug — the factory resolves this exact path; a manifest anywhere else is never found). Companions alongside it: `specs.txt`, `dependency-graph.md`, `release-notes.md`. Optional field `integration_branch` names the release's own branch (e.g. `release/1.16.0`) — consumed by `/foundry:merge-when-green`'s base-branch refusal and the cut-release R→R2→tag flow. |
 | 3–4 | wave state (what one wave learned) | `.foundry/releases/<id>/state.yaml` — `decisions`/`artifacts`/`open_risks`/`amendments_needed` lists (schema field names) plus the optional scalar `next_action`, read FIRST by the next wave's `/foundry:intake` so it does not re-ask what is already known. `next_action` REPLACES on write, never accumulates; the four lists are merged, never overwritten. |
