@@ -15,13 +15,13 @@ what each phase consumes/produces and where it lives in the workspace.
  2 READY          spec meets the Definition of Ready: review      commit the spec
                   done, testable acceptance criteria covered by
                   checks, Done check defined; its current
-                  content is committed. No signing, no hash
-                  freeze, no amendments. The **charter lane** —
+                  content is committed. This is the approval
+                  gate before work starts. The **charter lane** —
                   a one-page Goal/AC/Done-when/Escalate-when
                   unit — is the DEFAULT lane under
-                  `noninteractive`/`interactive` posture.        (front gate; NO skip)
+                  `noninteractive`/`interactive` posture.        (approval gate; NO skip)
  3 SHAPE          bundle atoms into a release manifest           /foundry:release
- 4 IMPLEMENT      build the atom against the Ready spec          /foundry:dispatch |
+ 4 IMPLEMENT      build the Story against the Ready spec         /foundry:dispatch |
                   or charter. Autonomous drivers:                mode-interactive ·
                   `/foundry:mode-autonomous` drives          /foundry:mode-autonomous ·
                   one release's atoms through                     /foundry:command-deck
@@ -29,26 +29,32 @@ what each phase consumes/produces and where it lives in the workspace.
                   `/foundry:command-deck` arms a recurring
                   watcher over a whole programme instead
                   (status|stop|restart|tick|prompt).
- 5 FLOOR          your branch protection + CI admit the merge;   the merge floor ·
-                  `/foundry:merge-when-green` replaces a         /foundry:merge-when-green
+ 5 FLOOR          required checks + branch protection (the      the merge floor ·
+                  merge floor) admit the merge.                  /foundry:merge-when-green
+                  `/foundry:merge-when-green` replaces a
                   hand-rolled sleep-then-poll loop around one    (platform-enforced, honestly
                   PR's checks.                                   tiered; plugin docs/merge-floor.md)
- 6 CERTIFY        deploy the release once, run every atom's      /foundry:certify-local
-                  real journeys against that instance
+ 6 CERTIFY        acceptance testing: deploy the release once,   /foundry:certify-local
+                  run every Story's real journeys against that
+                  instance (outcome evals on the running app)
  7 SIGN-OFF       the operator tests and accepts — a recorded    /foundry:release accept
                   practice note, never a machine gate
- 8 CLOSEOUT       learnings + deploy observation                 /foundry:learn-distill ·
+ 8 CLOSEOUT       learnings + deploy observation                 /foundry:retro ·
                                                                  /foundry:deploy-status
 ```
 
-One hard gate (**the floor**), a Definition of Ready before work starts, one honest tail
-(**certify**, **sign-off**). Phase 2 is the boundary between "intent" and "Ready spec" — nothing
+One hard gate (**the merge floor**: required checks + branch protection), a Definition of Ready
+before work starts, one honest tail (**acceptance testing** with the certify commands, then
+**sign-off**). Phase 2 is the boundary between "intent" and "Ready spec" — nothing
 past it is built without it.
 
-**A spec is for a NEW feature.** After the work is Done (every AC has a test, CI green, operator
-sign-off) and released, code and tests are the source of truth. A shipped spec is a frozen
-historical record: a later change gets a new spec, and specs are never reconciled back to code.
-Retired in foundry 1.20.0: `/foundry:authorize`, `/foundry:authorize-release`, `/foundry:amend`, `/foundry:drift-sweep`.
+**A spec is for a NEW feature.** Foundry is spec-first: the spec drives the build, then the code
+takes over. After the work is Done (every AC has a test, CI green, operator sign-off) and released,
+code and tests are the source of truth. A shipped spec is a frozen historical record. A later change
+gets a new spec. Nothing reconciles specs back to code.
+
+History: foundry 1.20.0 retired spec signing and these commands: `/foundry:authorize`,
+`/foundry:authorize-release`, `/foundry:amend`, `/foundry:drift-sweep`.
 
 ## Git discipline — one worktree/branch per atom, one PR per release to `main`
 
@@ -87,7 +93,7 @@ detail + the worked adopter example: the plugin's `docs/how-to/branching-and-cle
 | 1 | review evidence | `.foundry/` (runtime, gitignored) — the review is content-bound to the spec's hash |
 | 2 | Ready spec + acceptance contract | `…/acceptance-contract.yaml` (committed; `Status: Draft \| Ready \| Done` in the spec) |
 | 3 | release manifest | `.foundry/releases/<id>/release.yaml` (`<id>` is an `[a-z0-9-]+` slug — the factory resolves this exact path; a manifest anywhere else is never found). Companions alongside it: `specs.txt`, `dependency-graph.md`, `release-notes.md`. Optional field `integration_branch` names the release's own branch (e.g. `release/1.16.0`) — consumed by `/foundry:merge-when-green`'s base-branch refusal and the cut-release R→R2→tag flow. |
-| 3–4 | wave state (what one wave learned) | `.foundry/releases/<id>/state.yaml` — `decisions`/`artifacts`/`open_risks`/`amendments_needed` lists plus the optional scalar `next_action`, read FIRST by the next wave's `/foundry:intake` so it does not re-ask what is already known. `next_action` REPLACES on write, never accumulates; the four lists are merged, never overwritten. |
+| 3–4 | wave state (what one wave learned) | `.foundry/releases/<id>/state.yaml` — `decisions`/`artifacts`/`open_risks`/`amendments_needed` lists (schema field names) plus the optional scalar `next_action`, read FIRST by the next wave's `/foundry:intake` so it does not re-ask what is already known. `next_action` REPLACES on write, never accumulates; the four lists are merged, never overwritten. |
 | 4 | the PR + its checks | the code repo (the PR body carries `Spec: <path>` — the spec-link) |
 | 4 | build-provenance | in the **code repo** (`.foundry/build-provenance.yaml`, pins this workspace's commit) |
 | 4 | per-atom done-when evidence | `.foundry/evidence/<atom>.json` — one `met` row per `done_when` locator (`{"locator", "status": "met", "evidence": "<captured output>", "at": "<UTC>"}`), written before an atom's task is marked complete; a team session's completion hook refuses a missing/stale/unmet record. |
@@ -106,7 +112,7 @@ detail + the worked adopter example: the plugin's `docs/how-to/branching-and-cle
 2. **LLM-friendly functional spec** — the same atom made deterministic: stable AC-IDs, a
    delimited normative region, design-asset citations — the precise *instruction set* for the agent.
 3. **Acceptance contract** — committed observable checkpoints:
-   the definition of done that certification verifies against the running app.
+   the definition of done that acceptance testing verifies against the running app.
 
 ## Single-repo vs multi-repo
 

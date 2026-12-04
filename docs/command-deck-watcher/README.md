@@ -83,7 +83,7 @@ Measured across the sessions where this pattern actually drove releases:
 - **It is never a subagent.** Packaging operator authority into a prompt and delegating it to an
   `Agent` is the exact shape a permission classifier is built to refuse — and refusing it is
   correct. Subagents are dispatched *by* the tick, as narrow implementers and reviewers with
-  explicit "do not commit / do not authorize / do not merge" briefs.
+  explicit "do not commit / do not merge" briefs.
 - **It is never a background shell loop.** No `tick.py`, no `while true`. The tick is a wake-up of
   the main session, not a process.
 - **The scheduling permission comes from the operator**, once, via `/permissions`. Self-granting is
@@ -173,8 +173,8 @@ The learnings sweep surfaced several clusters that look tempting and were left o
 - **Shell-in-YAML quoting traps** (`printf` newline mangling, `sed` bracket negation, the zsh
   `$VAR[` subscript, control characters in YAML surfaces, nested `zsh -c` quoting). Collapsed into
   the one §0b clause about instruments that under-scan silently.
-- **Spec-freeze mechanics** and `allowed_paths` scope-grant semantics. Excellent
-  rules, but they presuppose a particular freeze model.
+- **Spec-lifecycle mechanics** and `allowed_paths` scope-grant semantics. Good rules, but they
+  depend on one spec lifecycle. (The old spec-signing model was retired in foundry 1.20.0.)
 - **Artifact-production conventions** (diagram verification, output locations, version literals).
   Portable in spirit; none is a tick-loop failure.
 - **Project records naming specific infrastructure.** Not portable by construction — that is what

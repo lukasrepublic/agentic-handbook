@@ -72,9 +72,10 @@ OUTPUT when done:
 **`/foundry:spec-review`** — review each spec, check the Definition of Ready, commit the spec:
 ```
 /foundry:spec-review   # auth · create-link · resolve-redirect · dashboard
-# Ready = review done + testable ACs covered by checks + Done check defined; then commit the spec
+# Ready = review done + testable ACs covered by checkpoints + done_when well-formed
+#         + spec and contract committed; set Status: Ready, then commit
 ```
-(`/foundry:authorize` is retired in foundry 1.20.0.)
+(History: foundry 1.20.0 retired the old signing command.)
 
 ---
 
@@ -135,7 +136,7 @@ curl -s -b jar -o /dev/null -w '%{http_code}' localhost:3000/api/me            #
 ```
 If the walk reveals the contract was over-specified (it caught dashboard's redirect = 307, not
 302), correct the spec + contract and commit before Done; re-walk → GREEN → merge.
-After Done a shipped spec is frozen; a later change gets a new spec (`/foundry:amend` is retired in foundry 1.20.0).
+After Done and release, a shipped spec is a frozen historical record; a later change gets a new spec.
 
 ## Step 7 — Provenance + citation graph
 
@@ -144,7 +145,7 @@ Pin the merged code back to the committed Ready specs, and materialize the citat
 cat acme-links/.foundry/build-provenance.yaml   # the PR authored this, per the convention:
 #   each atom → spec_commit: agentic-workspace@<commit>
 
-/foundry:report-citation-graph   # builds .foundry/graph.json (materialized backlinks) + serves it via MCP
+/foundry:citation-graph   # builds .foundry/graph.json (materialized backlinks) + serves it via MCP
 # query "what cites the PRD?" → all 4 atom specs (the [Doc: …PRD.md] backlinks)
 ```
 That closes the loop: the WHAT (committed, Ready specs) ↔ the HOW-built (merged, walked code),

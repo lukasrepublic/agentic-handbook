@@ -23,12 +23,11 @@ being broken for users.
 > [`PROMPTS.md`](../../specs/features/acme-links/PROMPTS.md). Nothing here is reconstructed from
 > memory — it is all recoverable from git history, PR comments, and the committed contracts.
 
-> **Note (foundry 1.20.0).** This build ran before spec authorization and signing were removed.
-> Foundry now uses a Definition of Ready: a spec starts work when its review is done, its testable
-> acceptance criteria are covered by checks, its Done check is defined, and its content is committed.
-> Retired in foundry 1.20.0: `/foundry:authorize`, `/foundry:authorize-release`, `/foundry:amend`,
-> `/foundry:drift-sweep`. This text describes the current model; hash and signature details of the
-> old flow are left out.
+> **Note (foundry 1.20.0).** This build ran on an older foundry release that had a spec-signing
+> step. Foundry 1.20.0 retired that step. Foundry now uses a Definition of Ready: a spec starts work
+> when its review is done, its testable acceptance criteria are covered by checkpoints, its Done
+> check (`done_when`) is well-formed, and the spec and contract are committed. This text describes
+> the current model and leaves out the details of the old step.
 
 ---
 
@@ -257,10 +256,10 @@ The spec states the requirement in prose that a human can argue with:
 <!-- /normative -->
 ```
 
-The `<!-- normative -->` fence is what gets hashed. Edit the changelog, fix a typo in the intro,
-reword the design notes — the hash does not move. Change what the app must *do*, and it does.
-That is the difference between a document under version control and a **requirement under
-governance**.
+The `<!-- normative -->` fence holds the requirement. Edit the changelog, fix a typo in the intro,
+reword the design notes — the requirement stays the same. Change what the app must *do*, and you
+change the text inside the fence. That is the difference between a document under version control
+and a **requirement under governance**.
 
 The contract states the same thing as something a machine can run:
 
@@ -376,18 +375,22 @@ A spec is Ready when:
 - every acceptance criterion is testable and is covered by a check;
 - the Done check is defined.
 
-The operator then commits the spec with its current content and sets `Status: Ready`. There is no
-signing step and no hash freeze. Each checkpoint stays in the committed contract, for example:
+The operator sets `Status: Ready` and commits the spec and its contract with their current
+content. The commit is the record of what was agreed. Each checkpoint stays in the committed
+contract. An excerpt of
+[`auth/acceptance-contract.yaml`](../../specs/features/acme-links/auth/acceptance-contract.yaml):
 
-```
-  spec_ref: specs/features/acme-links/auth/feat-handbook-acme-links-auth.md
-  target_repo: 'app'  (PRODUCT-REPO dispatch — code lands here, gate-bound to this repo)
-  scope.allowed_paths: ['src/app/(auth)/**', 'src/app/api/me/**', 'src/lib/auth/**', 'src/db/**']
-  scope.denied_paths : ['src/app/r/**', 'src/app/api/links/**', 'src/design-system/**']
-  checkpoints (the live-seam PASS criteria):
-    - [AC-AUTH-1] api:/api/me @ POST /signup {unique email,password} then GET /api/me
-                  with returned session → 200 with that user's identity
-    …
+```yaml
+spec_ref: specs/features/acme-links/auth/feat-handbook-acme-links-auth.md
+scope:
+  allowed_paths: ["src/app/(auth)/**", "src/app/api/me/**", "src/lib/auth/**", "src/db/**"]
+  denied_paths:  ["src/app/r/**", "src/app/api/links/**", "src/design-system/**"]
+checkpoints:
+  - ac_id: AC-AUTH-1
+    surface: "api:/api/me"
+    locator: "POST /signup {unique email,password} then GET /api/me with returned session → 200 with that user's identity"
+    expect: { op: equals, value: "200", baseline: pre-change }
+  # …
 ```
 
 **Status is Draft, Ready or Done.** After Done (every AC has a test, CI green, operator sign-off)

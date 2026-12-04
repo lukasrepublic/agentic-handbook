@@ -13,7 +13,8 @@ recorded verbatim in [`PROMPTS.md`](../../specs/features/acme-links/PROMPTS.md).
 
 > **The one idea.** A green checkmark — "it compiled, the PR is ready" — does not mean the
 > feature works. Foundry's contract journeys drive your *running* app at the seam your
-> acceptance contract names, and the floor **refuses the merge** while they're red —
+> acceptance contract names, and the merge floor (required checks + branch protection)
+> **refuses the merge** while they're red —
 > `status ≠ functional`, proven by machine. Step 5 makes that visceral.
 
 ## What you build
@@ -24,7 +25,7 @@ surface the gate cares about.
 
 - **Stack:** Next.js (App Router) + TypeScript · Postgres + Drizzle · Better Auth (email+password)
   · Tailwind v4 + a design system built in Claude Design.
-- **Atoms** (vertical slices, each Ready + gate-walked): `auth` · `create-link` ·
+- **Stories** (`atom`; vertical slices, each Ready + gate-walked): `auth` · `create-link` ·
   `resolve-redirect` (the money shot) · `dashboard`.
 
 ## The steps
@@ -34,7 +35,7 @@ surface the gate cares about.
 | [1](step-1-scaffold.md) | Install + scaffold from the template | `step-1` |
 | [2](step-2-specs.md) | Author specs + the spec review | — |
 | [3](step-3-design.md) | Design the UI with Claude Design (two-surface audit) | — |
-| [4](step-4-authorize.md) | Make the specs Ready (Definition of Ready) | — |
+| [4](step-4-ready.md) | Make the specs Ready (Definition of Ready) | — |
 | [5](step-5-money-shot.md) | **The money shot** — the floor blocks a broken seam, then admits the fix | `step-5` |
 | [6](step-6-autonomous.md) | Kick off the autonomous buildout | `step-6` |
 | [7](step-7-provenance.md) | Provenance + the citation graph | `step-7` |

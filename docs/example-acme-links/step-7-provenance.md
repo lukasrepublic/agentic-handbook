@@ -11,7 +11,7 @@ materialize the citation graph so you can ask "what cites this?".
 cat acme-links/.foundry/build-provenance.yaml
 
 # Build the citation graph (materialized backlinks) + serve it via the foundry-graph MCP:
-/foundry:report-citation-graph
+/foundry:citation-graph
 ```
 
 ## What to expect
@@ -27,7 +27,7 @@ specs:
 The citation graph answers queries like "**what cites the PRD?**" → all four atom specs (the
 `[Doc: …PRD.md]` backlinks, materialized into an O(1) reverse index).
 
-That's the WHAT ↔ HOW-built loop, closed: **committed, Ready specs** ⇄ **merged, certified code**,
+That's the WHAT ↔ HOW-built loop, closed: **committed, Ready specs** ⇄ **merged, acceptance-tested code**,
 cross-repo-pinned and citation-indexed — checkable by anyone, instantly.
 
 ## Checkpoint

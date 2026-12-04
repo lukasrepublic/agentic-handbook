@@ -71,8 +71,8 @@ npx playwright test --grep AC-RESOLVE-1
 ## What to expect
 
 The stub **compiles and serves**, yet the merge is refused — because the journey named by the
-frozen contract got `200` where it required `302 → <exact url>`. The fix turns it GREEN; you
-merge. Later, `/foundry:certify-local` re-proves the same journeys against the whole deployed
+committed contract got `200` where it required `302 → <exact url>`. The fix turns it GREEN; you
+merge. Later, `/foundry:certify-local` (acceptance testing) re-proves the same journeys against the whole deployed
 release at once (step 6) — the release-level recheck of what the floor checked per-PR.
 
 ## Checkpoint
