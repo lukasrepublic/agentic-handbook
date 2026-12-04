@@ -13,7 +13,7 @@ gate-proven, provenance-pinned app.
 
 Read the [7-step tutorial](README.md) if you want to *do* it. Read this if you want to
 see **exactly what happened**, including the parts that went wrong: three security Blocks caught
-before merge, one contract that had to be re-frozen, and one test of mine that passed in CI while
+before merge, one contract that had to be corrected, and one test of mine that passed in CI while
 being broken for users.
 
 > **A note on honesty.** Where the recorded journey differs from the idealized one, this document
@@ -21,7 +21,14 @@ being broken for users.
 > produced the merged code; sections marked **⟦from the corpus⟧** describe work done in earlier
 > sessions whose prompts were recorded at the time in
 > [`PROMPTS.md`](../../specs/features/acme-links/PROMPTS.md). Nothing here is reconstructed from
-> memory — it is all recoverable from git history, PR comments, and the frozen contracts.
+> memory — it is all recoverable from git history, PR comments, and the committed contracts.
+
+> **Note (foundry 1.20.0).** This build ran before spec authorization and signing were removed.
+> Foundry now uses a Definition of Ready: a spec starts work when its review is done, its testable
+> acceptance criteria are covered by checks, its Done check is defined, and its content is committed.
+> Retired in foundry 1.20.0: `/foundry:authorize`, `/foundry:authorize-release`, `/foundry:amend`,
+> `/foundry:drift-sweep`. This text describes the current model; hash and signature details of the
+> old flow are left out.
 
 ---
 
@@ -48,8 +55,8 @@ being broken for users.
   ⑥ design (Claude Design) ──► two-surface audit ─────────────► tokens + components
         │                                                             │
         ▼                                                             │
-  ⑦ /foundry:authorize ──────► spec_sha256 + contract_sha256 ──► FROZEN
-        │                       (the operator signs)                  │
+  ⑦ Definition of Ready ─────► review done, ACs covered ───────► READY
+        │                       (commit the spec)                     │
         ▼                                                             │
   ⑧ implement, atom by atom ─► branch → PR                            │
         │                                                             ▼
@@ -63,7 +70,7 @@ being broken for users.
   ⑨ merge ◄───────────────────────────────────────────────── green ──┘
         │
         ▼
-  ⑩ .foundry/build-provenance.yaml ──► every atom pinned to its frozen contract
+  ⑩ .foundry/build-provenance.yaml ──► every atom pinned to its Ready spec commit
 ```
 
 The single idea the whole apparatus serves: **a green checkmark is not evidence the feature
@@ -101,8 +108,8 @@ claude plugin install foundry@agentic-foundry
 }
 ```
 
-That registry is **load-bearing, not paperwork**: every `authorized:` block names an
-`operator_id`, and the freeze fail-closes if the id does not resolve here. It is committed so the
+That registry is **load-bearing, not paperwork**: every contract names an
+`operator_id`, and the id must resolve here. It is committed so the
 identity can be resolved at the pinned commit, by anyone, later.
 
 ```bash
@@ -157,7 +164,7 @@ target_repo: app        # the acme-links code repo (repos.app in the workspace m
 ```
 
 **This line was missing for a month and nobody noticed.** When the contracts were finally
-re-frozen (§⑩), the authorization gate refused them:
+re-checked (§⑩), the grounding check refused them:
 
 ```
 FAIL (fail-closed): scope.allowed_paths entry 'src/lib/auth/**': matches ZERO paths
@@ -282,7 +289,7 @@ Two things to notice, because they are the whole design:
 
 ## ⑤ Audit — three fresh-context lenses ⟦from the corpus⟧
 
-Specs are reviewed before they are frozen, because the cheapest place to fix a requirement is
+Specs are reviewed before work starts, because the cheapest place to fix a requirement is
 before any code depends on it.
 
 ```
@@ -359,55 +366,37 @@ value. That is what "the design is real, not decoration" means in practice.
 
 ---
 
-## ⑦ Authorize — the freeze ⟦as-built⟧
+## ⑦ Make the specs Ready ⟦as-built⟧
 
-Nothing is built until the operator signs. This is the **front-authorization floor**, and it has
-no skip.
+Nothing is built until the spec is **Ready**. This is the Definition of Ready, and it has no skip.
 
-```bash
-/foundry:authorize specs/features/acme-links/auth/…
+A spec is Ready when:
+
+- the spec-review is done;
+- every acceptance criterion is testable and is covered by a check;
+- the Done check is defined.
+
+The operator then commits the spec with its current content and sets `Status: Ready`. There is no
+signing step and no hash freeze. Each checkpoint stays in the committed contract, for example:
+
 ```
-
-The verb runs **dry first** and prints exactly what is being signed — the scope, and every
-checkpoint in full:
-
-```
-operator=op_lukas  mode=regular
   spec_ref: specs/features/acme-links/auth/feat-handbook-acme-links-auth.md
   target_repo: 'app'  (PRODUCT-REPO dispatch — code lands here, gate-bound to this repo)
   scope.allowed_paths: ['src/app/(auth)/**', 'src/app/api/me/**', 'src/lib/auth/**', 'src/db/**']
   scope.denied_paths : ['src/app/r/**', 'src/app/api/links/**', 'src/design-system/**']
-  checkpoints (the live-seam PASS criteria you are signing):
+  checkpoints (the live-seam PASS criteria):
     - [AC-AUTH-1] api:/api/me @ POST /signup {unique email,password} then GET /api/me
                   with returned session → 200 with that user's identity
     …
-DRY RUN — no write. After operator confirmation, re-run with --yes.
 ```
 
-On confirmation it writes a signed trailer into the contract:
+**Status is Draft, Ready or Done.** After Done (every AC has a test, CI green, operator sign-off)
+and release, code and tests are the source of truth. A shipped spec is a frozen historical record.
+A later change gets a new spec.
 
-```yaml
-# === FOUNDRY-AUTHORIZED-TRAILER (excluded from contract_sha256) ===
-authorized:
-  operator_id: op_lukas
-  authorized_at: 2026-07-31T…Z
-  auth_seq: 2
-  supersedes: 928be1f07a3989228c6ac18ce9c077b7bec662b137920a040b68e743b15fff44
-  spec_sha256: 904bfea09118a247284c5263a3118697eb2150836e954b4e74b14b7f564ee9c2
-  contract_sha256: 66a919fb037714f0869712d1f70b73b1592299d54d83e75ea2ae58bc40f94f0d
-  merge_autonomy_mode: regular
-```
-
-**Why the hashes are the point.** `spec_sha256` covers the normative region only; `contract_sha256`
-covers the contract above the sentinel (so the trailer can be appended without invalidating
-itself). Together they answer a question that is otherwise unanswerable after the fact: *was this
-code built against the requirements that were actually approved, or against ones edited
-afterwards?*
-
-**And approval is a merge, not a mood.** The frozen contract is a tracked file. It reaches `main`
-through a pull request, which means GitHub's own machinery — CODEOWNERS, required reviews,
-"an author cannot approve their own PR" — gates it. Foundry deliberately does **not** reimplement
-any of that.
+**The spec reaches `main` through a pull request.** GitHub's own machinery — CODEOWNERS, required
+reviews, "an author cannot approve their own PR" — gates it. Foundry deliberately does **not**
+reimplement any of that.
 
 ---
 
@@ -474,7 +463,7 @@ Both runs are in the repository's Actions history. `git show step-5` puts them i
 ### 8.2 The remaining three atoms
 
 `auth` → `create-link` → `dashboard`, in dependency order, one branch and one PR each. Each was
-implemented against its frozen contract, journeys written per AC-ID, and pushed to the same floor.
+implemented against its Ready spec, journeys written per AC-ID, and pushed to the same floor.
 
 ```
 PR #2  auth          9 ACs → 9 journeys + 2 security regressions
@@ -496,7 +485,7 @@ for the `auth` atom:
 Security-review the auth atom of the acme-links app. This is PR #2's diff — the complete set
 of NEW files: [files listed]
 
-The authorized contract (AC-AUTH-1..9) requires: [contract restated]
+The Ready contract (AC-AUTH-1..9) requires: [contract restated]
 
 Review lenses: credential handling, session fixation/rotation, cookie flags, CSRF exposure of
 the custom POST endpoints (JSON + form-encoded accepted — assess SameSite=Lax coverage and any
@@ -576,11 +565,11 @@ An exhibit that hides its limits teaches the wrong lesson. These are in the repo
 
 The dashboard review found that `link.user_id` has no index — Postgres does not auto-index foreign
 keys, so every dashboard render is a full table scan. **The fix needs `src/db/schema.ts`, which
-that atom's frozen contract does not allow.** So it was filed as a follow-up and the PR merged
+that atom's contract does not allow.** So it was filed as a follow-up and the PR merged
 without it.
 
 That is the floor working. The alternative — quietly widening the scope because the fix is small
-and obviously correct — is exactly how "authorized scope" becomes decoration.
+and obviously correct — is exactly how "allowed scope" becomes decoration.
 
 ---
 
@@ -621,54 +610,31 @@ proven with two consecutive full suites against one database.
 
 ## ⑪ Provenance — closing the loop ⟦as-built⟧
 
-The last step pins the merged code back to the exact contracts it was authorized against:
+The last step pins the merged code back to the spec commit it was built against:
 
 📄 [`acme-links/.foundry/build-provenance.yaml`](https://github.com/lukasrepublic/acme-links/blob/main/.foundry/build-provenance.yaml)
 
 ```yaml
 workspace: lukasrepublic/agentic-handbook
-foundry_authorized_against: agentic-handbook@96bf3b256250eb8b9ff9bb9ed6f9470a1d521cfd
-
-authorizations:
+specs:
   - atom: resolve-redirect
-    spec_sha256: 1549ec319ca886f5238d574e0ca30bf932499ef87710d7af547e2d0ece6bc419
-    contract_sha256: 5d9788dd9644599cd08ef85347da72391c805c79eba699b03f2d5eb6c247a5ba
-    auth_seq: 2
+    spec_commit: agentic-handbook@96bf3b256250eb8b9ff9bb9ed6f9470a1d521cfd
     merged_pr: 1
 ```
 
-### The pin was written by recomputing, not by copying — and that caught something
+### The mirror needed a second look — and that caught something
 
-Rather than transcribe the hashes out of the contract trailers, they were **recomputed** with the
-factory's own hashing functions and compared. The result:
+When the specs were mirrored into the public handbook, one line changed in each contract:
+`spec_ref:` was rewritten to match the new repo's paths. No acceptance criterion, checkpoint, or
+scope had drifted — the diff was exactly one path string per file. The missing `target_repo` from
+§② was fixed at the same time.
 
-| Corpus | `spec_sha256` | `contract_sha256` |
-|---|---|---|
-| the authorizing workspace copy | 4/4 verified | **4/4 verified** |
-| the published handbook copy | 4/4 verified | **0/4 verified** |
-
-**Cause:** when the specs were mirrored into the public handbook, one line changed — `spec_ref:`
-was rewritten to match the new repo's paths. That line lives inside the hashed contract-proper
-region, so the published copies no longer hashed to the trailers they carried. No acceptance
-criterion, checkpoint, or scope had drifted — the diff was exactly one path string per file.
-
-**Why it mattered anyway:** this document invites you to verify those hashes. On the public copy,
-that check *failed*. A claim the reader cannot verify is the one defect this exhibit exists to
-refute, so the mirrors were re-frozen (`auth_seq` 2/2/2/3) and the missing `target_repo` from §②
-fixed at the same time.
-
-**Verify it yourself** — the point of the file is that this works:
+**Verify it yourself:**
 
 ```bash
 git clone https://github.com/lukasrepublic/agentic-handbook && cd agentic-handbook
 git checkout 96bf3b256250eb8b9ff9bb9ed6f9470a1d521cfd
-python3 - <<'EOF'
-import sys; sys.path.insert(0, "<plugin>/scripts")
-import foundry_contract as fc
-print(fc.spec_sha256("specs/features/acme-links/auth/feat-handbook-acme-links-auth.md"))
-print(fc.contract_sha256("specs/features/acme-links/auth/acceptance-contract.yaml"))
-EOF
-# must print the values recorded in build-provenance.yaml
+git ls-files specs/features/acme-links      # the committed specs the code was built against
 ```
 
 ---
@@ -677,21 +643,21 @@ EOF
 
 | | |
 |---|---|
-| Atoms specified, authorized, built, merged | 4 |
+| Atoms specified, made Ready, built, merged | 4 |
 | Acceptance criteria | 29 |
 | Contract journeys, named by AC-ID | 36 |
 | Pull requests, each through the floor | 6 |
 | **Security Blocks caught before merge** | **3** |
 | Review findings, as reported per PR | #2: 2 Blocks · 9 Risks · 5 Nits — #3: 1 Block · 4 Risks · 3 Nits — #4: 0 Blocks · 3 Risks · 3 Nits |
 | Risks disclosed in the README rather than fixed | 4 |
-| Findings filed because the fix was out of authorized scope | 2 |
+| Findings filed because the fix was out of allowed scope | 2 |
 | Defects the *gate* caught that review had not | 2 (the 200-stub; the rerun-breaking journey) |
-| Defects *recomputation* caught that reading had not | 2 (the mirror freeze; the missing `target_repo`) |
+| Defects *re-running* caught that reading had not | 2 (the mirror path; the missing `target_repo`) |
 
 The pattern worth taking away: **every defect in that last block was invisible to reading and
 visible to running.** The stub compiled and type-checked. The rate limiter looked correct and had
-a passing test. The contracts looked authorized and carried real-looking hashes. Each one was
-caught by something that *executed* — a journey against a live app, a hash recomputed from bytes,
+a passing test. The contracts looked complete. Each one was
+caught by something that *executed* — a journey against a live app, a check re-run from source,
 a scope grounded against a real filesystem.
 
 That is the entire thesis, and it is why the checks are where they are.
@@ -705,7 +671,7 @@ That is the entire thesis, and it is why the checks are where they are.
 git clone https://github.com/lukasrepublic/acme-links && cd acme-links
 git log --oneline --graph          # one merged PR per atom, each behind the floor
 git show step-5                    # the stub blocked, then the fix admitted
-cat .foundry/build-provenance.yaml # every atom pinned to its frozen contract
+cat .foundry/build-provenance.yaml # every atom pinned to its Ready spec commit
 
 # then walk it
 make install && make db-up && make db-push

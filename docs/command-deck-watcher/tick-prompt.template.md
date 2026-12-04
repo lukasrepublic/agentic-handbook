@@ -22,7 +22,7 @@ top priority. Dispatch before doing any coordination yourself: coordination is s
 builds are parallel and must never wait on it.
 An item is dispatchable only if ALL hold: unblocked AND dependencies DELIVERED AND no
 merged PR AND no open PR AND the artifact it should produce is ABSENT from the venue.
-  — Authorization state is NOT a build signal. It does not move at build time, so an
+  — Spec status (Ready) is NOT a build signal. It does not move at build time, so an
     approved item with no open PR looks identical whether it is unbuilt or merged days
     ago. Grep the venue for the artifact first; check PRs second.
 ANNOUNCE the claim before dispatching, not when the PR appears — the 20-40 minute build
@@ -82,7 +82,7 @@ tree.
 Dispatch respecting declared order in {{MANIFEST_PATH}}. READ that manifest's header
 comments and each item's own notes first — they hold adjudications no automated check
 surfaces, and four times the answer being derived was already written there.
-Pipeline: {{PIPELINE — e.g. spec → review → authorize → implement → verify → PR → merge}}
+Pipeline: {{PIPELINE — e.g. spec → review → Ready → implement → verify → PR → merge}}
 
 VERIFYING
 - Re-run the acceptance checks YOURSELF against the PR head. An unrun gate is not a
@@ -175,7 +175,7 @@ GIT
 FINDINGS
 - EVERY RISK AND NIT BECOMES A TRACKED ITEM with its failure scenario, or is fixed.
   Nothing is dropped for not blocking. A finding that changes an existing item UPDATES it.
-- FIX INSIDE THE AUTHORIZED SURFACE; PARK OUTSIDE IT, recording the tradeoff. Never quietly
+- FIX INSIDE THE READY SURFACE; PARK OUTSIDE IT, recording the tradeoff. Never quietly
   widen a scope to close a finding.
 - EVERY DEFERRAL NAMES AN OWNER. "Out of scope" with no named owner is a deletion with good
   manners — two items each deferred the same obligation to the other and it simply never
@@ -219,7 +219,7 @@ manufacture work to look busy, and do NOT re-report a resolved item to fill the 
 PR is open, say so ONCE and propose stopping the watcher. Then report briefly and hold —
 do not re-propose every tick.
 Before trusting any completion percentage, PROVE THE DENOMINATOR COVERS THE CORPUS. One
-programme read 226/226 · 100% for six consecutive ticks while three authorized items sat
+programme read 226/226 · 100% for six consecutive ticks while three Ready items sat
 outside the manifest entirely. Idle is not termination.
 ```
 
@@ -233,15 +233,15 @@ outside the manifest entirely. Idle is not termination.
 | `{{WORKSPACE_PATH}}` | the absolute path of this workspace root (where you start every session) |
 | `{{MEASUREMENT_COMMAND}}` | `python3 scripts/command-deck-status.py <programme-id>` |
 | `{{MANIFEST_PATH}}` | `.foundry/releases/<programme-id>/release.yaml` |
-| `{{PIPELINE}}` | `intake → spec + contract → spec-review → front-authorization → implement → gate → merge` |
+| `{{PIPELINE}}` | `intake → spec + contract → spec-review → Ready (commit the spec) → implement → gate → merge` |
 | `{{VENUE_NOTES}}` | the hosted repos under `repos{}` in `.claude/foundry-project.json`, and which of them other sessions are also working in |
 | `{{DATE}}` / grants | what the operator has pre-approved for unattended running — be explicit; this is what lets the loop run at all |
 | `{{COMPLETION CONDITION}}` | every atom in the manifest merged, and applied where it has a live surface |
 
 Two constraints of this workspace that belong in `{{PROJECT-SPECIFIC}}` from day one:
 
-- **An un-authorized spec never reaches `main`** — front-authorization is floor item 1 and the
+- **Implementation starts only on a Ready, committed spec** — the Definition of Ready is floor item 1 and the
   watcher drives the lane, it does not become an authority within it.
 - **The watcher re-runs the acceptance contract itself** before merging, attributable to the
-  watcher and not the builder. A criterion added at re-authorization has sat unimplemented for a
+  watcher and not the builder. A criterion added to the spec after the build started has sat unimplemented for a
   day on a PR that looked green.

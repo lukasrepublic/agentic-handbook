@@ -69,7 +69,7 @@ from** — the thing that's otherwise only learnable by reverse-engineering an e
 └── .gitignore                         [T]    ignores __pycache__, the audit trail, logs, lifecycle scratch
 
 —— provided by the PLUGIN (installed; NOT committed into your repo) ——
-[P] /foundry:*  skills + engineer agents          (intake · spec-review · authorize · dispatch · certify-local · doctor · …)
+[P] /foundry:*  skills + engineer agents          (intake · spec-review · dispatch · certify-local · doctor · …)
 [P] hooks/hooks.json   → composes into your PreToolUse/SessionStart/… events (git-discipline, cloud-CLI
                          exec guard, worktree write containment, session-learnings capture)
 [P] .mcp.json          → the foundry-graph MCP (citation graph with O(1) backlinks)
@@ -350,7 +350,7 @@ keeps failing to convey:
 ├── CLAUDE.md · WORKFLOW.md                  governance + the SDLC pipeline
 ├── .claude/
 │   ├── settings.json                        the wiring (enabledPlugins → the factory)
-│   ├── foundry-operators.json               who is allowed to authorize
+│   ├── foundry-operators.json               who the operators are
 │   └── foundry-project.json   ◀── THE MANIFEST. repos{} maps a dispatch key → a path below.
 ├── specs/features/<product>/…               the WHAT: feat-*.md + acceptance-contract.yaml
 ├── docs/ · status-reports/
@@ -359,7 +359,7 @@ keeps failing to convey:
 ├── acme-links/                          ◀── git repo #2 — GITIGNORED. Not a submodule.
 │   ├── .git/                                its own history, branches, PRs, CI, merge floor
 │   ├── src/…                                the HOW-built: the actual application code
-│   └── .foundry/build-provenance.yaml       pins the repo-#1 commit it was authorized against
+│   └── .foundry/build-provenance.yaml       pins the repo-#1 commit it was built against
 │
 └── infra/                               ◀── git repo #3 — GITIGNORED. Same deal.
     ├── .git/
@@ -374,7 +374,7 @@ Read the boundaries, because they are what make this work:
   branch protection. The workspace is never pinned to a submodule commit pointer.
 - **The link runs the other way.** Rather than the workspace tracking the code, each built atom
   writes `.foundry/build-provenance.yaml` *in the code repo*, pinning the workspace commit whose
-  frozen contract authorized it. Traceability without coupling.
+  Ready spec it was built against. Traceability without coupling.
 - **The factory is not in this tree at all.** The plugin installs under `~/.claude/plugins/…` and
   resolves via `${CLAUDE_PLUGIN_ROOT}`; it reads your corpus via `CLAUDE_PROJECT_DIR`. Upgrading
   the factory touches nothing above.
@@ -400,23 +400,23 @@ A contract with **no** `target_repo` is workspace-targeted — the single-repo d
 naming a `target_repo` key follows two distinct dispositions, and they must not be confused:
 
 - **Key absent** → the scope grounds against the control plane itself, where the target repo's
-  files do not exist, so it `matches ZERO paths` under the venue root. Authorization **refuses**,
+  files do not exist, so it `matches ZERO paths` under the venue root. The factory **refuses**,
   by design. (That is not hypothetical — it caught four contracts here whose `target_repo` was
   missing entirely, so every path in them matched zero files.)
 - **Key present but unresolvable** (misspelled, or a repo not yet cloned) → there is no venue
-  root to ground against, so authorization `degrades rather than refuses`: five grounding floors —
+  root to ground against, so the factory `degrades rather than refuses`: five grounding floors —
   surface⊆scope, doctor-row baseline, system-grounding, `allowed_paths` grounding, and
   checkpoint-locator grounding — each print a `warn: … degraded` / `SKIPPED` line and are
-  skipped, and the contract still freezes and still increments `auth_seq`.
+  skipped, and work still proceeds.
 
-**Nothing catches the second case before authorize time by itself.**
+**Nothing catches the second case before dispatch by itself.**
 `feat-foundry-control-plane-preflight` — was specified, not shipped, at spec-authoring time
 (2026-08-01/02); it has since shipped as `/foundry:doctor`'s sixth probe in agentic-foundry
-v1.1.0 (2026-08-02). It is an operator-invoked doctor check, not an authorization gate: it
+v1.1.0 (2026-08-02). It is an operator-invoked doctor check, not a gate: it
 convicts a dangling `repos{}` path when an operator runs `/foundry:doctor`, keeps that
-command's `--session-start` fail-open contract, and does not change the authorize-time
-five-floor degradation above. Read the `warn:` lines in the authorize dry-run before you
-confirm — register only repos you have already cloned. This coverage on the degraded path
+command's `--session-start` fail-open contract, and does not change the five-floor
+degradation above. Read the `warn:` lines before you
+start work — register only repos you have already cloned. This coverage on the degraded path
 is a practice, not a control: no gate, hook or CI job asserts either happened.
 
 **The pattern (and why this one).** This is the **meta-repo** pattern: the hosted repos live as
@@ -436,21 +436,20 @@ workspace-targeted, and there is nothing to configure until you clone a second r
 > `/foundry:doctor`'s sixth probe (`feat-foundry-control-plane-preflight`, shipped in
 > agentic-foundry v1.1.0) now catches a dangling `repos{}` entry: run `/foundry:doctor` after
 > every manifest edit and a dangling entry turns `DOCTOR-RED`, naming the offending key. It is an
-> operator-invoked check, not an authorization gate — it only fires when you actually run
+> operator-invoked check, not a gate — it only fires when you actually run
 > doctor, and `--session-start` fails open (a warning only, the session still continues).
 >
-> The cost still lands at authorization if you skip that step. When a contract's `target_repo`
+> The cost still lands at dispatch if you skip that step. When a contract's `target_repo`
 > does not resolve to a real directory — a typo, or a repo you have not cloned yet —
-> `/foundry:authorize` cannot establish a venue root, and **five grounding floors degrade to
-> warnings and the freeze proceeds anyway**: the surface⊆scope check, the doctor-row baseline
+> the factory cannot establish a venue root, and **five grounding floors degrade to
+> warnings and work proceeds anyway**: the surface⊆scope check, the doctor-row baseline
 > check, the system-grounding floor, the `allowed_paths` reality-grounding check, and
 > checkpoint-locator grounding. Each prints a `warn: … degraded` / `SKIPPED` line, so the
-> information is on screen — but a typo and a not-yet-cloned repo look identical, and the
-> contract still freezes and still increments `auth_seq`.
+> information is on screen — but a typo and a not-yet-cloned repo look identical.
 >
-> **Read the `warn:` lines in the authorize dry-run before you confirm.** If you did not expect a
+> **Read the `warn:` lines before you start work.** If you did not expect a
 > degrade, you have a manifest defect, not a missing checkout. Doing both — running doctor after
-> every edit, reading the `warn:` lines before every freeze — is a practice, not a control: no
+> every edit, reading the `warn:` lines before every dispatch — is a practice, not a control: no
 > gate, hook or CI job asserts either happened.
 
 ### Add a hosted repo (runbook)
@@ -478,7 +477,7 @@ workspace-targeted, and there is nothing to configure until you clone a second r
    resolves; it does not check the key name a contract will actually reference, or any other
    field. See the callout above for the full mechanism and its tier.
 3. **Provenance rides the dispatch — nothing to pin at clone time.** The cross-repo
-   `.foundry/build-provenance.yaml` marker (pinning the workspace commit an atom was authorized
+   `.foundry/build-provenance.yaml` marker (pinning the workspace commit an atom was built
    against) is authored as part of the dispatched atom's PR, per the provenance convention the
    plugin documents. It appears when the first atom is dispatched into that repo.
 
@@ -489,7 +488,7 @@ worker into the `infra/` working tree, and that repo's own merge floor admits th
 
 ## 6. Next
 
-- **Author + authorize your first atom** → the plugin's
+- **Author your first atom and make it Ready** → the plugin's
   [`QUICKSTART.md`](https://github.com/lukasrepublic/agentic-foundry/blob/main/docs/QUICKSTART.md)
   (zero → your first governed merge in about ten minutes).
 - **Learn the whole loop by building a real app** → [the Acme Links tutorial](example-acme-links/README.md),
@@ -500,6 +499,6 @@ worker into the `infra/` working tree, and that repo's own merge floor admits th
 The loop, once wired:
 
 ```
-/foundry:intake → /foundry:spec-review → /foundry:authorize → /foundry:dispatch
+/foundry:intake → /foundry:spec-review → (Ready: commit the spec) → /foundry:dispatch
       → the merge floor (your CI + branch protection) → /foundry:certify-local → your sign-off
 ```

@@ -35,9 +35,9 @@ In one run the watcher pattern:
   them beyond one credential.
 - Applied **two live cloud changes** to an organization's management account, including an
   org-wide guardrail policy.
-- Caught **a real, silent gap that every other control missed**: an authorized acceptance criterion
+- Caught **a real, silent gap that every other control missed**: a Ready acceptance criterion
   that had *zero implementation*, sitting on a PR that looked green, because the criterion was added
-  at re-authorization and nothing re-ran the contract against the already-built branch afterwards.
+  to the spec after the build started and nothing re-ran the contract against the already-built branch afterwards.
 - Caught a **latent fail-open** in a security-reviewed IAM change, and proved it by exercising the
   broken case, not by reasoning about it.
 - Produced **4 grounded prior-art sweeps** in response to forks that came up mid-run.
@@ -57,7 +57,7 @@ Each tick, in order:
 4. **Keep every wave moving**, respecting declared load-bearing order.
 5. **Emit an executive status** — Accomplishments / What's next / Blockers. Terse, imperative.
 6. **Escalate only** for (a) external provisioning the agent cannot perform, or (b) a genuine
-   no-consensus fork. Authorization-adjacent forks always park.
+   no-consensus fork. Scope-widening forks always park.
 7. **Idle honestly.** If nothing changed and no worker is running: say so in one line and stop.
    **Do not manufacture work.** This rule is load-bearing — without it the loop invents tasks to
    look busy, and a fabricated task in a governance programme is worse than an idle tick.
@@ -89,16 +89,15 @@ row went red because the code genuinely did not exist. Both look identical in a 
 explicitly ("red because X, not because the code is wrong"). Never wave a red through as
 "environmental" without showing the reproduction.
 
-### 4.3 Re-authorization invalidates a prior build
+### 4.3 A changed spec invalidates a prior build
 
-**Observed:** An atom was built at `auth_seq=1`. A later amendment added a new criterion at
-`auth_seq=2`. The PR stayed open, still looked green, and nobody re-ran the contract. The criterion
+**Observed:** An atom was built against one commit of its spec. A later commit (before Done) added a new criterion. The PR stayed open, still looked green, and nobody re-ran the contract. The criterion
 had no implementation for a day.
 
-**Required:** When an atom's `auth_seq` advances while an implementation branch is open, the
+**Required:** When an atom's spec changes while an implementation branch is open, the
 watcher must re-run the *current* contract against that branch and treat any new red as a build
-gap. **Mechanism to build:** detect `auth_seq` drift between the authorized contract and the
-contract the open PR was built against, and surface it as a blocking condition.
+gap. **Mechanism to build:** detect drift between the committed spec and the
+spec commit the open PR was built against, and surface it as a blocking condition.
 
 ### 4.4 A blocked command must be atomic
 
@@ -164,15 +163,15 @@ Another materially changed the severity of an existing known issue.
 fixed. Nothing is dropped because it did not block. When a finding changes the standing of an
 *existing* item, that item is updated rather than a duplicate created.
 
-### 4.9 Fix inside the authorized surface; park outside it
+### 4.9 Fix inside the Ready surface; park outside it
 
 **Observed:** Of two review Risks, one was fixable inside the atom's own `allowed_paths` and was
-fixed. The other would have required adding a `Deny` that an existing criterion forbids — an
-authorization change — so it parked with the tradeoff recorded.
+fixed. The other would have required adding a `Deny` that an existing criterion forbids — a
+scope change — so it parked with the tradeoff recorded.
 
 **Required:** The watcher classifies each finding as in-surface (fix now, re-verify, land) or
-authorization-adjacent (park, record the tradeoff and *why* it parked). It never quietly widens an
-authorized surface to close a finding.
+scope-widening (park, record the tradeoff and *why* it parked). It never quietly widens an
+Ready surface to close a finding.
 
 ### 4.10 Red-before-green is a dispatch burden
 
@@ -247,7 +246,7 @@ The prompt-only version loses everything on compaction, and the scheduled job it
 The capability must persist:
 
 - **Programme identity** — the release or epic being driven, and its declared load-bearing order.
-- **Atom ledger** — per atom: authorization state and `auth_seq`, build state, gate result *with who
+- **Atom ledger** — per atom: spec status (Draft | Ready | Done) and spec commit, build state, gate result *with who
   ran it*, review verdicts, merge state, **apply state**.
 - **Standing directives** — operator rules accumulated in-session, with their timestamp.
 - **Open findings** — Risks and Nits not yet closed, each with its failure scenario.
@@ -262,9 +261,9 @@ starting schema.
 
 ## 6. Non-goals — state these explicitly in the spec
 
-- **Not a replacement for the merge gate or for front-authorization.** The watcher *drives* the
+- **Not a replacement for the merge gate or for the Definition of Ready.** The watcher *drives* the
   lane; it does not become an authority within it.
-- **Not an auto-approver.** It must not self-grant authorization it was not given.
+- **Not an auto-approver.** It must not self-grant approval it was not given.
 - **Not a scheduler for unattended production mutation.** Live applies stay subject to whatever the
   posture requires.
 - **Not a second work tracker.** It drives the native one.
@@ -274,13 +273,13 @@ starting schema.
 ## 7. Acceptance criteria worth binding (sketch — the spec author should sharpen)
 
 Phrase each as a property, never as one frozen accepted answer. Learned repeatedly: a criterion that
-freezes an *answer* forecloses correct alternatives and needs re-authorization to fix; a criterion
+freezes an *answer* forecloses correct alternatives and needs a new spec to fix; a criterion
 that binds the *property* survives.
 
 1. A tick with no worker running and no state change produces **no** new work items.
 2. A completed worker is acted on within the same tick.
 3. No merge occurs without a contract run **attributable to the watcher**, not the builder.
-4. An `auth_seq` advance on an atom with an open implementation branch raises a blocking condition.
+4. A spec change on an atom with an open implementation branch raises a blocking condition.
 5. A command handed to the operator is self-contained, and its preconditions are verified beforehand.
 6. Every review finding is closed, tracked, or explicitly parked with a reason. None are dropped.
 7. An atom with a live surface is never reported complete while `applied` is false.

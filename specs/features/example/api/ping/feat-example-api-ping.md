@@ -1,7 +1,7 @@
 # Example atom — GET /ping liveness  (feat-example-api-ping)
 
 > **Human-readable intent.** A trivial liveness endpoint. This atom exists only as the
-> worked example of the WHAT ladder (human spec → functional spec → frozen contract).
+> worked example of the WHAT ladder (human spec → functional spec → acceptance contract).
 > Delete it once you've authored your own.
 
 <!-- normative -->

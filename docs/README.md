@@ -34,7 +34,7 @@ built through the factory so the loop can be shown end to end rather than assert
 |---|---|
 | [`example-acme-links/README.md`](example-acme-links/README.md) | The 7-step tutorial — do it yourself, each step a checkout-able checkpoint. |
 | [`example-acme-links/BUILD-JOURNEY.md`](example-acme-links/BUILD-JOURNEY.md) | The build log — every command and prompt that actually produced the app, including the three security Blocks caught before merge and the defects that reading missed. |
-| [`../specs/features/acme-links/`](../specs/features/acme-links/) | The example's specs, frozen contracts, design system, and every prompt verbatim. |
+| [`../specs/features/acme-links/`](../specs/features/acme-links/) | The example's specs, acceptance contracts, design system, and every prompt verbatim. |
 
 The demo's own code lives in a separate repository,
 [`lukasrepublic/acme-links`](https://github.com/lukasrepublic/acme-links) — the multi-repo split

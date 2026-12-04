@@ -67,13 +67,14 @@ OUTPUT when done:
 
 ---
 
-## Step 4 — Authorize
+## Step 4 — Make the specs Ready
 
-**`/foundry:authorize`** — front-authorization gate; per-atom operator confirmation, then freeze:
+**`/foundry:spec-review`** — review each spec, check the Definition of Ready, commit the spec:
 ```
-/foundry:authorize   # auth · create-link · resolve-redirect · dashboard
-# operator=op_lukas, mode=regular → freezes spec_sha256 + contract_sha256 per atom (auth_seq=1)
+/foundry:spec-review   # auth · create-link · resolve-redirect · dashboard
+# Ready = review done + testable ACs covered by checks + Done check defined; then commit the spec
 ```
+(`/foundry:authorize` is retired in foundry 1.20.0.)
 
 ---
 
@@ -123,7 +124,7 @@ curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://localhost:3000/r
 
 ## Step 6 — Autonomous buildout
 
-Drive the remaining authorized atoms to merge, hands-off (dependency order, not parallel):
+Drive the remaining Ready atoms to merge, hands-off (dependency order, not parallel):
 ```
 /foundry:mode-autonomous    # wave per atom: implement → PR → green floor checks → merge
 # wave 1 auth → wave 2 create-link → wave 3 dashboard (each branch → walk → merge to main)
@@ -133,21 +134,18 @@ curl -s -c jar -X POST localhost:3000/signup -d '{"email":..,"password":..}'   #
 curl -s -b jar -o /dev/null -w '%{http_code}' localhost:3000/api/me            # → 200
 ```
 If the walk reveals the contract was over-specified (it caught dashboard's redirect = 307, not
-302), correct the spec + contract and re-authorize:
-```
-/foundry:authorize --reauth-after-impl   # auth_seq=2, supersedes; re-walk → GREEN → merge
-```
+302), correct the spec + contract and commit before Done; re-walk → GREEN → merge.
+After Done a shipped spec is frozen; a later change gets a new spec (`/foundry:amend` is retired in foundry 1.20.0).
 
 ## Step 7 — Provenance + citation graph
 
-Pin the merged code back to the authorized contracts, and materialize the citation graph:
+Pin the merged code back to the committed Ready specs, and materialize the citation graph:
 ```
 cat acme-links/.foundry/build-provenance.yaml   # the PR authored this, per the convention:
-#   each atom → foundry_authorized_against: agentic-workspace@<commit>, spec_sha256, contract_sha256
-#   (dashboard carries auth_seq=2 — the reauth-after-impl 302→307 correction)
+#   each atom → spec_commit: agentic-workspace@<commit>
 
 /foundry:report-citation-graph   # builds .foundry/graph.json (materialized backlinks) + serves it via MCP
 # query "what cites the PRD?" → all 4 atom specs (the [Doc: …PRD.md] backlinks)
 ```
-That closes the loop: the WHAT (frozen, authorized specs) ↔ the HOW-built (merged, walked code),
+That closes the loop: the WHAT (committed, Ready specs) ↔ the HOW-built (merged, walked code),
 cross-repo-pinned and citation-indexed.

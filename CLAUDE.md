@@ -30,7 +30,7 @@ architecture sign-off, enforcement-grade anti-patterns). Read the line per invoc
 
 ### The both-modes floor (never relaxed by mode)
 
-1. **Front-authorization** — an un-authorized spec never reaches `main` (no skip).
+1. **Definition of Ready** — implementation starts only when the spec is Ready (spec-review done, testable acceptance criteria covered by checks, Done check defined) and its current content is committed. After Done, code and tests are the source of truth; a shipped spec is a frozen record and a later change gets a new spec.
 2. **The merge floor** — the platform's own enforcement (branch protection + required CI
    checks), honestly tiered; certification against the running release before acceptance.
 3. **Security review** on auth / PII / payments / secrets / external-API surfaces.
@@ -63,8 +63,8 @@ worker is redirected into the hosted repo's working tree; its merge floor is tha
 ## Conventions
 
 - **Specs** are atomic: `specs/features/<product>/<domain>/<capability>/feat-<…>.md`, each
-  with stable AC-IDs + a delimited `<!-- normative -->` region (so the spec hash excludes
-  cosmetic edits) + a sibling `acceptance-contract.yaml`. Templates ship with the foundry plugin
+  with stable AC-IDs + a delimited `<!-- normative -->` region (the testable
+  requirements) + a sibling `acceptance-contract.yaml`. Templates ship with the foundry plugin
   (its `context/` kit — the canonical source; see `context/README.md`), not the workspace.
 - **Citation grammar** — the `[Doc:]`/`[Atom:]` forms; the grammar ships in the foundry plugin's kit.
 - **Releases** — `.foundry/releases/<id>/release.yaml` is the authoritative manifest (that exact

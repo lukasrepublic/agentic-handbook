@@ -1,6 +1,6 @@
 # Step 2 — Author specs + the spec review
 
-**Goal.** Turn a plain-English idea into **atomic, machine-checkable specs** with frozen
+**Goal.** Turn a plain-English idea into **atomic, machine-checkable specs** with
 acceptance contracts — then harden them with a fresh-context review before any code is written.
 
 ## You run
