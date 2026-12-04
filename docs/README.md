@@ -22,7 +22,8 @@ Two kinds of document live here, and it is worth knowing which you are reading:
 | [`SETUP.md` → **Multi-repo control plane**](SETUP.md#multi-repo-control-plane--hosting-your-code-repos) | The **add-a-repo mechanics**: the `target_repo` → manifest → directory mapping, why siblings rather than submodules, and the runbook. The *why* and the operating rules are in `control-plane.md` above. |
 | [**`command-deck-watcher/`**](command-deck-watcher/) | **Run a programme unattended: reach for `/foundry:command-deck` first** (the plugin's `skills/command-deck/SKILL.md`) — it ships the watcher this directory once asked you to hand-build (`status \| stop \| restart \| tick \| prompt \| list`, capability preflight, the blocker schema, wave-state merging). This directory is now the historical design rationale the shipped verb was built from — the measured-learnings table (what the instrument said vs. what was actually true) is still genuinely useful reading. |
 | [`architecture/`](architecture/) | Your project's architecture docs and ADRs. Ships mostly empty — it is yours to fill. |
-| [`../CLAUDE.md`](../CLAUDE.md) | Workspace governance: the floor that never relaxes, stage mode, conventions. |
+| [`../CLAUDE.md`](../CLAUDE.md) | Workspace governance: the floor that never relaxes, stage mode, and a one-line map of each convention. |
+| [`CONVENTIONS.md`](CONVENTIONS.md) | The detail behind each `CLAUDE.md` convention: stage mode, wiring, specs, git discipline, merge autonomy, memory discipline. |
 | [`../WORKFLOW.md`](../WORKFLOW.md) | The SDLC orchestration — the phase pipeline and the artifact registry. |
 
 ## About the demo (Acme Links)
