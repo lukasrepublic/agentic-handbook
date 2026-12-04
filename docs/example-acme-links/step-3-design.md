@@ -1,7 +1,7 @@
 # Step 3 — Design the UI with Claude Design (the two-surface audit)
 
 **Goal.** Build a small, reusable **design system** in Claude Design — tokens + components — and
-sign it off with a formal audit *before* any screen is built on it. The dashboard (step 6) is its
+approve it with a formal audit *before* any screen is built on it. The dashboard (step 6) is its
 first consumer.
 
 ## You run
@@ -35,4 +35,4 @@ Then run the **two-surface design review** (the design-side peer of `/foundry:sp
 > `DesignSync` can't populate the font registry. Vendor the `.woff2` + `@font-face`, then upload
 > the files through the pane.
 
-**Next:** [Step 4 — make the specs Ready](step-4-authorize.md).
+**Next:** [Step 4 — make the specs Ready](step-4-ready.md).

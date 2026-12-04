@@ -1,6 +1,6 @@
 # Step 6 — Kick off the autonomous buildout
 
-**Goal.** With the specs Ready and the design signed off, drive the remaining three atoms —
+**Goal.** With the specs Ready and the design approved, drive the remaining three Stories (`atom`) —
 `auth`, `create-link`, `dashboard` — to merge **hands-off**. Each is implemented in its own
 worktree and merged on green floor checks, with no per-atom operator turn.
 
@@ -28,14 +28,13 @@ curl -s -b jar -o /dev/null -w '%{http_code}' localhost:3000/api/me             
   over-specified the auth-gate redirect as `302`, but Next's `redirect()` returns `307`. That's a
   real spec-vs-reality gap. The Story is not Done yet, so you correct the spec (302 → 307) and
   commit it. The journeys re-run GREEN, then the PR merges. After a Story is Done and released, its
-  spec is frozen: a later change gets a new change spec.
-  Retired in foundry 1.20.0: `/foundry:authorize`, `/foundry:amend`.
+  spec is a frozen historical record: a later change gets a new spec.
 
 ## Checkpoint
 
 ```bash
 git checkout step-6   # auth + create-link + dashboard merged; the full app builds
-# then: /foundry:certify-local acme-v1 — deploy once, all four atoms' journeys against ONE instance
+# then: /foundry:certify-local acme-v1 — acceptance testing: deploy once, all four Stories' journeys against ONE instance
 ```
 
 **Next:** [Step 7 — provenance + the citation graph](step-7-provenance.md).

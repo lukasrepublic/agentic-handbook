@@ -91,7 +91,7 @@ explicitly ("red because X, not because the code is wrong"). Never wave a red th
 
 ### 4.3 A changed spec invalidates a prior build
 
-**Observed:** An atom was built against one commit of its spec. A later commit (before Done) added a new criterion. The PR stayed open, still looked green, and nobody re-ran the contract. The criterion
+**Observed:** A Story (`atom`) was built against one commit of its spec. A later commit (before Done) added a new criterion. The PR stayed open, still looked green, and nobody re-ran the contract. The criterion
 had no implementation for a day.
 
 **Required:** When an atom's spec changes while an implementation branch is open, the
@@ -235,8 +235,8 @@ retried.
 earlier claims. Corrections were made **in place**, with the superseded text struck and marked, plus
 a note on how the error was caught.
 
-**Required:** When a later finding falsifies an earlier record, the watcher amends the record at its
-source. It does not leave a corrected claim standing in one document and fixed in another.
+**Required:** When a later finding falsifies an earlier record, the watcher corrects the record at
+its source. It does not leave a corrected claim standing in one document and fixed in another.
 
 ---
 

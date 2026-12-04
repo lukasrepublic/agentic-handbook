@@ -488,7 +488,7 @@ worker into the `infra/` working tree, and that repo's own merge floor admits th
 
 ## 6. Next
 
-- **Author your first atom and make it Ready** → the plugin's
+- **Author your first Story (`atom`) and make it Ready** → the plugin's
   [`QUICKSTART.md`](https://github.com/lukasrepublic/agentic-foundry/blob/main/docs/QUICKSTART.md)
   (zero → your first governed merge in about ten minutes).
 - **Learn the whole loop by building a real app** → [the Acme Links tutorial](example-acme-links/README.md),
