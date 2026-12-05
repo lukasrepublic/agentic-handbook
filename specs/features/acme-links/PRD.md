@@ -143,7 +143,7 @@ an adopter runs.
 | **4** | Make specs + design Ready | `/foundry:spec-review`, then commit | Each spec meets the Definition of Ready (review done, testable ACs covered by checks, Done check defined) and its current content is committed. No signing, no hash freeze. |
 | **5** | 🔴 Operator-driven command-center → the floor BLOCKS → fix → merge | `/foundry:mode-interactive`; the contract journeys as floor checks | **The money shot.** The operator drives the `resolve-redirect` atom by hand. The first pass ships `GET /r/:slug` as a `200 'ok'` stub → the contract journey expects `302` → **RED → merge REFUSED**. The operator wires the real DB lookup + `302` → **GREEN** → merge. `status ≠ functional`, proven and fixed in one accountable context. |
 | **6** | Kick off the fully automated buildout | `/foundry:mode-autonomous` | With specs + design Ready, the operator launches the autonomous driver; the remaining atoms (`auth`, `create-link`, **`dashboard` consuming the design system**) build → walk → merge with no per-atom turn. |
-| **7** | Provenance + citation graph | the build-provenance convention, `/foundry:report-citation-graph` | Each merged atom carries `.foundry/build-provenance.yaml` pinning the workspace commit; the citation graph answers "what cites this contract / this design token?". |
+| **7** | Provenance + citation graph | the build-provenance convention, `/foundry:citation-graph` | Each merged atom carries `.foundry/build-provenance.yaml` pinning the workspace commit; the citation graph answers "what cites this contract / this design token?". |
 
 ### 4.1 Every prompt, captured (a hard requirement)
 
