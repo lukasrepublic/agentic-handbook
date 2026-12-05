@@ -2,19 +2,34 @@
 
 [`../CLAUDE.md`](../CLAUDE.md) is a short map. It gives one line per rule and links here for the
 detail. Claude Code loads `CLAUDE.md` into every session, so it stays short. Claude reads this file
-on demand, when a task needs the detail. Nothing here relaxes the both-modes floor in `CLAUDE.md`.
+on demand, when a task needs the detail. Nothing here relaxes the floor in `CLAUDE.md`.
 
-## Stage mode
+## One delivery process
 
-Stage mode is the governance posture that the operator sets. Engineering supplies the mechanism and
-the two rule sets (relaxed and strict). The operator declares which mode is active.
+Every change follows the same process:
 
-- The active mode is the `**Current mode:**` line in `CLAUDE.md`. Read that line per invocation.
-- To change the mode, edit that line to `lean` or `scale` and commit.
-- `lean` favors the direct loop and lighter ceremony.
-- `scale` enforces the full gates: deeper review, mandatory architecture sign-off, and
-  enforcement-grade anti-patterns.
-- No mode relaxes the both-modes floor.
+1. **Definition of Ready.** `/foundry:intake` writes the spec and `/foundry:spec-review` reviews it.
+   The committed spec is Ready.
+2. **Build.** A worker implements the Story against the Ready spec.
+3. **Merge floor.** Required checks and branch protection admit the merge.
+4. **Certify.** `/foundry:certify-local` runs the release's journeys against one running instance.
+5. **Operator sign-off.** The operator tests the release and accepts it.
+
+The spec size follows the change. A small change may use the charter (`context/charter-template.md`
+in the plugin), a one-page spec. A charter passes the same spec review before it is Ready.
+
+How you drive the build is your choice, and it changes no gate:
+
+- **Attended work:** run the steps in a normal session. `/foundry:dispatch` sends one Ready atom to
+  a worker.
+- **Unattended work:** `/foundry:command-deck <programme-id>` arms a recurring watcher that drives
+  one release.
+
+The fork policy is the one behaviour setting. It is the `fork_policy` key in
+`.claude/foundry-project.json`: `park` (the default) or `two-way-auto`. Under `park`, an unattended
+run parks each design fork for the operator. Under `two-way-auto`, it answers a reversible fork itself
+and records the answer. Security, authorization-adjacent and irreversible forks always park. No
+command sets the fork policy: edit the file and commit it.
 
 ## Workspace and factory (the wiring)
 
@@ -75,7 +90,7 @@ The full guide is [`control-plane.md`](control-plane.md). Read it before you add
 
 ## Implementation-merge autonomy (per session)
 
-A second axis controls how an implementation PR reaches `main`:
+This setting controls how an implementation PR reaches `main`:
 
 - **Regular** (the default): the operator reviews the diff at the merge.
 - **Lean**: a separate-context reviewer reviews the diff, and the PR auto-merges on a clean gate.

@@ -11,23 +11,21 @@ what each phase consumes/produces and where it lives in the workspace.
  ─────            ────────────                                   ────────────────────
  0 INTAKE         fuzzy input → discovery → atomic spec          /foundry:intake
  1 SPEC-REVIEW    pre-lints + three fresh-context lenses,        /foundry:spec-review
-                  one remediation round                          (mandatory; both-modes floor)
+                  one remediation round                          (mandatory; the floor)
  2 READY          spec meets the Definition of Ready: review      commit the spec
                   done, testable acceptance criteria covered by
                   checks, Done check defined; its current
                   content is committed. This is the approval
-                  gate before work starts. The **charter lane** —
-                  a one-page Goal/AC/Done-when/Escalate-when
-                  unit — is the DEFAULT lane under
-                  `noninteractive`/`interactive` posture.        (approval gate; NO skip)
+                  gate before work starts. A small change may
+                  use the **charter**, a one-page Goal/AC/
+                  Done-when/Escalate-when spec size; it passes
+                  the same spec review.                          (approval gate; NO skip)
  3 SHAPE          bundle atoms into a release manifest           /foundry:release
  4 IMPLEMENT      build the Story against the Ready spec         /foundry:dispatch |
-                  or charter. Autonomous drivers:                mode-interactive ·
-                  `/foundry:mode-autonomous` drives          /foundry:mode-autonomous ·
-                  one release's atoms through                     /foundry:command-deck
-                  implementation now (per-wave fan-out);
-                  `/foundry:command-deck` arms a recurring
-                  watcher over a whole programme instead
+                  or charter. Attended work runs in a normal     /foundry:command-deck
+                  session (`/foundry:dispatch`). For unattended
+                  runs, `/foundry:command-deck` arms a
+                  recurring watcher that drives one release
                   (status|stop|restart|tick|prompt).
  5 FLOOR          required checks + branch protection (the      the merge floor ·
                   merge floor) admit the merge.                  /foundry:merge-when-green
@@ -124,5 +122,5 @@ detail + the worked adopter example: the plugin's `docs/how-to/branching-and-cle
 
 Consult this file, then the factory's verb reference (the plugin's
 `docs/VERBS-QUICK-REF.md`). The never-relaxed floor — the Definition of Ready, the merge floor,
-security review on sensitive surfaces, typed contracts + git discipline — holds in every
-mode; ceremony above it scales with the work.
+security review on sensitive surfaces, typed contracts + git discipline — always holds;
+ceremony above it scales with the work.

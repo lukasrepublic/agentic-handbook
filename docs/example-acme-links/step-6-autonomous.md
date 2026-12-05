@@ -7,7 +7,7 @@ worktree and merged on green floor checks, with no per-atom operator turn.
 ## You run
 
 ```bash
-/foundry:mode-autonomous   # one wave per atom: implement → PR → green floor checks → merge
+/foundry:command-deck acme-v1   # a recurring watcher: implement → PR → green floor checks → merge
 #   the three atoms are a dependency chain (auth → create-link → dashboard), so they build in order.
 ```
 

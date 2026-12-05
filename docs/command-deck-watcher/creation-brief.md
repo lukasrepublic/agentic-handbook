@@ -264,8 +264,8 @@ starting schema.
 - **Not a replacement for the merge gate or for the Definition of Ready.** The watcher *drives* the
   lane; it does not become an authority within it.
 - **Not an auto-approver.** It must not self-grant approval it was not given.
-- **Not a scheduler for unattended production mutation.** Live applies stay subject to whatever the
-  posture requires.
+- **Not a scheduler for unattended production mutation.** Live applies stay subject to the merge floor
+  and the operator.
 - **Not a second work tracker.** It drives the native one.
 
 ---

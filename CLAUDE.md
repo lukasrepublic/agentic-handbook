@@ -12,14 +12,13 @@ in [`WORKFLOW.md`](WORKFLOW.md).
 files reduce adherence). Each rule has one line and a link. The detail loads on demand from the
 linked doc. Why: [`docs/CONVENTIONS.md` → Why `CLAUDE.md` is a map](docs/CONVENTIONS.md#why-claudemd-is-a-map).
 
-## Stage mode
+## One delivery process
 
-**Current mode:** `lean`
+Every change follows one process: Definition of Ready → build → merge floor → certify → operator
+sign-off. A small change may use the charter, a short spec size; it passes the same spec review.
+See [`docs/CONVENTIONS.md` → One delivery process](docs/CONVENTIONS.md#one-delivery-process).
 
-Edit the line above to `lean` or `scale` and commit. Read the line per invocation. What each mode
-does: [`docs/CONVENTIONS.md` → Stage mode](docs/CONVENTIONS.md#stage-mode).
-
-### The both-modes floor (never relaxed by mode)
+### The floor (never relaxed)
 
 1. **Definition of Ready** — implementation starts only when the spec is Ready (spec-review done,
    testable acceptance criteria covered by checks, Done check defined) and its current content is
