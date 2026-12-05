@@ -191,7 +191,7 @@ own permission floor** — the floor has to exist before a session does, written
 npx create-agentic-workspace
 ```
 
-The wizard walks name/dir → greenfield-vs-existing → git/GitHub identity → stage mode → the
+The wizard walks name/dir → greenfield-vs-existing → git/GitHub identity → the
 permission conversation, previews every file **and** every capability it will declare before writing
 a byte, then writes and stops. It **declares, never grants**: it never runs `claude`, never accepts
 the workspace trust dialog, and never pre-grants anything. The platform's trust dialog — which lists

@@ -23,7 +23,7 @@ This is the whole thesis in one screen: **`status ≠ functional`, proven by mac
 ```bash
 # Wire Foundry into the code repo; the atom's journey runs in CI as a floor check:
 /foundry:init                # operator registry + project config
-/foundry:mode-interactive    # you drive edit → verify → merge in one accountable context
+# You drive edit → verify → merge yourself, in this normal session.
 
 # Bring up the app + an isolated dev DB, seed the canary the contract names:
 make db-up                      # Postgres 16 on :5433, isolated from any system one
