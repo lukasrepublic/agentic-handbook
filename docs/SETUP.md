@@ -242,9 +242,7 @@ gh repo create <you>/<project>-handbook --template lukasrepublic/agentic-handboo
 cd <project>-handbook
 
 # ── 2. INSTALL THE FACTORY (the Foundry plugin) ──────────────────────────────────────────
-#    No version here on purpose — see the plugin's own docs/QUICKSTART.md "Already have a
-#    repo?" step: the marketplace add is unpinned, and `claude plugin install` resolves the
-#    current release. The version lives in the artifact, not in this prose.
+#    The marketplace add is unpinned; `claude plugin install` resolves the current release.
 claude plugin marketplace add lukasrepublic/agentic-foundry
 claude plugin install foundry@agentic-foundry
 
