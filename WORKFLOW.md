@@ -122,5 +122,5 @@ detail + the worked adopter example: the plugin's `docs/how-to/branching-and-cle
 
 Consult this file, then the factory's verb reference (the plugin's
 `docs/VERBS-QUICK-REF.md`). The never-relaxed floor — the Definition of Ready, the merge floor,
-security review on sensitive surfaces, typed contracts + git discipline — holds in every
-mode; ceremony above it scales with the work.
+security review on sensitive surfaces, typed contracts + git discipline — always holds;
+ceremony above it scales with the work.
