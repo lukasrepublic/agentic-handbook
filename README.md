@@ -106,6 +106,13 @@ both when you no longer need them. What is *yours* is described in
    > the workspace, brings the marketplace, the plugin, and the managed-file floor current in
    > one command — see [`docs/SETUP.md`](docs/SETUP.md).
 
+   **Optional: the infra plugin.** Infrastructure work (OpenTofu, Kubernetes, GitOps) uses a second
+   plugin, `foundry-infra`. Its commands are `/foundry-infra:*`, for example `/foundry-infra:plan`.
+   Step 0 asks whether to enable it, and `--with-infra` or `--no-infra` answers that question. The
+   default is No, unless the folder already has a stack-profile lock that names an infra profile.
+   To add it later, run `claude plugin install foundry-infra@agentic-foundry --scope project`.
+   Details: [`docs/SETUP.md`](docs/SETUP.md#optional-the-infra-plugin-foundry-infra).
+
 **Then open the session** (`claude`) and accept the trust dialog — it lists exactly the `allow`
 rules step 0 declared. Declaring is not granting; accepting the dialog is what grants them.
 

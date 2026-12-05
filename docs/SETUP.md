@@ -143,6 +143,26 @@ fail-loud**. Single account? Do nothing — the guard stays dormant.
 
 ---
 
+### Optional: the infra plugin (`foundry-infra`)
+
+The infrastructure-delivery commands are in a separate plugin, `foundry-infra`, from the same
+marketplace. Enable it only if the workspace delivers infrastructure (OpenTofu, Kubernetes, GitOps).
+Its commands are `/foundry-infra:*`: for example `discover`, `plan`, `review`, `verify`, and the
+operator-typed `apply`, `promote` and `rollback`. Run `/foundry:help` for the full list.
+
+- **At creation:** `npx create-agentic-workspace` asks whether to enable it. `--with-infra` answers Yes and
+  `--no-infra` answers No. If you give both, the run refuses. The default is No, unless the target folder
+  already has a `.foundry/stack-profile.lock` that names an infra stack profile.
+- **What it writes:** a new `.claude/settings.json` enables `foundry` and then `foundry-infra`. Claude Code
+  installs `foundry-infra` when you trust the folder.
+- **Existing settings:** the installer never edits a `.claude/settings.json` that already exists. It prints
+  `claude plugin install foundry-infra@agentic-foundry --scope project` and exits `2`. Run that command
+  yourself.
+- **Updates:** `npx update-agentic-workspace` updates `foundry-infra` in each settings scope that already
+  enables it. It never adds the plugin. A failed update shows a `failed` `plugin-update-infra` row.
+- **Check:** `/foundry:doctor` shows an `infra-plugin` advisory when a locked profile declares
+  `infra_binding` but `foundry-infra` is not enabled.
+
 ## 2. The wiring — three native seams + the data-flow crux
 
 The plugin plugs into the workspace through **native Claude Code mechanisms** — no bespoke
