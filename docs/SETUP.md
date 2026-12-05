@@ -27,8 +27,8 @@ from** — the thing that's otherwise only learnable by reverse-engineering an e
 `[Y]` **yours** to fill in ·
 `[G]` **gitignored** runtime/transient
 
-> **`[B]` vs `[I]` is the distinction that changed.** `/foundry:init` no longer writes the
-> permission floor or the plugin/marketplace enablement — it **verifies and reports** them. A model
+> **`[B]` vs `[I]` matters.** `/foundry:init` does not write the permission floor or the
+> plugin/marketplace enablement — it **verifies and reports** them. A model
 > editing its own confinement is denied by the harness classifier, so those writes happen before a
 > session exists. See §3.
 
@@ -259,7 +259,7 @@ the workspace directory, mirroring the plugin's own QUICKSTART:
 npx update-agentic-workspace
 ```
 
-It refreshes the marketplace (migrating a pre-v1.7.0 tag-pinned registration if it finds one),
+It refreshes the marketplace (migrating a tag-pinned registration if it finds one),
 updates the plugin in every scope that enables it, and re-runs the managed-file and
 permission-floor reconcile — so a floor written by an older scaffold picks up a rule a later
 release added. It reads the marketplace catalogue back to confirm the refresh actually landed;
@@ -430,9 +430,8 @@ naming a `target_repo` key follows two distinct dispositions, and they must not 
   skipped, and work still proceeds.
 
 **Nothing catches the second case before dispatch by itself.**
-`feat-foundry-control-plane-preflight` — was specified, not shipped, at spec-authoring time
-(2026-08-01/02); it has since shipped as `/foundry:doctor`'s sixth probe in agentic-foundry
-v1.1.0 (2026-08-02). It is an operator-invoked doctor check, not a gate: it
+`/foundry:doctor`'s sixth probe (`feat-foundry-control-plane-preflight`) is an operator-invoked
+doctor check, not a gate: it
 convicts a dangling `repos{}` path when an operator runs `/foundry:doctor`, keeps that
 command's `--session-start` fail-open contract, and does not change the five-floor
 degradation above. Read the `warn:` lines before you
@@ -453,8 +452,8 @@ established lightweight multi-repo convention, e.g. the `meta` tool.)
 workspace-targeted, and there is nothing to configure until you clone a second repo in.
 
 > **Add hosted repos only once cloned — never as dangling entries, and check your spelling.**
-> `/foundry:doctor`'s sixth probe (`feat-foundry-control-plane-preflight`, shipped in
-> agentic-foundry v1.1.0) now catches a dangling `repos{}` entry: run `/foundry:doctor` after
+> `/foundry:doctor`'s sixth probe (`feat-foundry-control-plane-preflight`) catches a dangling
+> `repos{}` entry: run `/foundry:doctor` after
 > every manifest edit and a dangling entry turns `DOCTOR-RED`, naming the offending key. It is an
 > operator-invoked check, not a gate — it only fires when you actually run
 > doctor, and `--session-start` fails open (a warning only, the session still continues).
@@ -492,9 +491,8 @@ workspace-targeted, and there is nothing to configure until you clone a second r
    }
    ```
    With the cloned dir present on disk, the path resolves and `/foundry:doctor` stays
-   `DOCTOR-GREEN`. That green attests the wiring, not the registration — the doctor's checks
-   never used to read `repos{}` at all, and even now, its sixth probe only checks that the path
-   resolves; it does not check the key name a contract will actually reference, or any other
+   `DOCTOR-GREEN`. That green attests the wiring, not the registration — the doctor's sixth
+   probe only checks that the path resolves; it does not check the key name a contract will actually reference, or any other
    field. See the callout above for the full mechanism and its tier.
 3. **Provenance rides the dispatch — nothing to pin at clone time.** The cross-repo
    `.foundry/build-provenance.yaml` marker (pinning the workspace commit an atom was built

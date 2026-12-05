@@ -1,6 +1,6 @@
 # The Command Deck watcher
 
-> **This capability now ships natively — reach for `/foundry:command-deck` first.** The plugin's
+> **This capability ships natively — reach for `/foundry:command-deck` first.** The plugin's
 > `skills/command-deck/SKILL.md` is the pattern below, built out as a first-class verb:
 > `status | stop | restart | tick | prompt | list` subcommands, a capability preflight before
 > arming, the blocker schema (`claim`/`evidence`/`attempted`/`why_operator`) in place of free
@@ -174,7 +174,7 @@ The learnings sweep surfaced several clusters that look tempting and were left o
   `$VAR[` subscript, control characters in YAML surfaces, nested `zsh -c` quoting). Collapsed into
   the one §0b clause about instruments that under-scan silently.
 - **Spec-lifecycle mechanics** and `allowed_paths` scope-grant semantics. Good rules, but they
-  depend on one spec lifecycle. (The old spec-signing model was retired in foundry 1.20.0.)
+  depend on one spec lifecycle.
 - **Artifact-production conventions** (diagram verification, output locations, version literals).
   Portable in spirit; none is a tick-loop failure.
 - **Project records naming specific infrastructure.** Not portable by construction — that is what

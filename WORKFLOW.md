@@ -53,9 +53,6 @@ takes over. After the work is Done (every AC has a test, CI green, operator sign
 code and tests are the source of truth. A shipped spec is a frozen historical record. A later change
 gets a new spec. Nothing reconciles specs back to code.
 
-History: foundry 1.20.0 retired spec signing and these commands: `/foundry:authorize`,
-`/foundry:authorize-release`, `/foundry:amend`, `/foundry:drift-sweep`.
-
 ## Git discipline — one worktree/branch per atom, one PR per release to `main`
 
 Restated here from the plugin's `context/branch-discipline.md` (the canonical source — treat a
