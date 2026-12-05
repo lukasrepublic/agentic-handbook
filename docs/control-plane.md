@@ -100,9 +100,8 @@ Either way, a session started inside a hosted repo is not "the factory with a na
 a session **with none of your governance**, and it will let an agent write code that no Ready
 spec covers.
 
-> **A preflight check now detects the user-wide case.** `/foundry:doctor`'s sixth probe
-> (`feat-foundry-control-plane-preflight`, shipped in agentic-foundry v1.1.0) is
-> an operator-invoked doctor check, not a gate: it convicts a session rooted in
+> **A preflight check detects the user-wide case.** `/foundry:doctor`'s sixth probe
+> (`feat-foundry-control-plane-preflight`) is an operator-invoked doctor check, not a gate: it convicts a session rooted in
 > the wrong place — or a dangling `repos{}` entry — only when an operator runs `/foundry:doctor`,
 > keeps that command's `--session-start` fail-open contract (a warning only; the session still
 > continues), and does not change the `target_repo` behavior described in §4. The
@@ -148,23 +147,13 @@ claude plugin marketplace add lukasrepublic/agentic-foundry
 claude plugin install foundry@agentic-foundry
 ```
 
-> **No version pinned here on purpose — this guide went stale a fourth time before that changed.**
-> A literal `#vX.Y.Z` on this line went stale **four times running**: `v1.0.1` when `v1.1.0`
-> shipped, `v1.1.0` when `v1.2.0` did, `v1.2.0` when `v1.2.1` did, and `v1.2.1` itself sat here
-> another fourteen releases past the plugin's actual current tag (2026-09-21, caught by a
-> cross-repo docs audit against the plugin's own shipped tree). Four out of four is not a caveat
-> to keep living with — it is the proof that a human-maintained literal tag in prose cannot stay
-> current, no matter how often it is caught. Match the plugin's own `docs/QUICKSTART.md`
-> "Already have a repo?" step instead: no tag, so `claude plugin install` always resolves the
-> marketplace's current release, and this line cannot go stale the way it did four times.
+> **No version pinned here on purpose.** A literal `#vX.Y.Z` tag in prose goes stale with each
+> release. With no tag, `claude plugin install` resolves the marketplace's current release. This
+> matches the plugin's own `docs/QUICKSTART.md` "Already have a repo?" step.
 >
-> **Internal consistency is checked; currency was never the thing that check could see.**
-> `workspace-floor`'s install-pin job fails when documented pins *disagree with each other* across
-> this tree — so a half-done bump is a red check. It cannot know the plugin's current version,
-> which lives in a separate repo, which is exactly why all four stale pins above passed that check
-> cleanly the whole time they were wrong: agreeing with each other was never the same claim as
-> being current. Dropping the literal pin here removes the failure mode outright rather than
-> chasing it with a fifth catch.
+> **Internal consistency is checked; currency is not.** `workspace-floor`'s install-pin job fails
+> when documented pins *disagree with each other* across this tree, so a half-done bump is a red
+> check. It cannot know the plugin's current version, which lives in a separate repo.
 
 Edit `.claude/foundry-operators.json` — replace the example with your real id. This is
 load-bearing, not paperwork: every contract names an `operator_id`, and the id
@@ -191,9 +180,8 @@ claude          # from acme-handbook/
 A fresh template is **single-repo**: the seeded `repos{}` has only the `workspace` self-entry, and
 that is a valid, green state.
 
-**Do not add manifest entries for repos you have not cloned yet.** A dangling entry now surfaces
-at doctor time too: `/foundry:doctor`'s sixth probe (`feat-foundry-control-plane-preflight`,
-shipped in agentic-foundry v1.1.0) reads `repos{}` and reports any entry whose path does not
+**Do not add manifest entries for repos you have not cloned yet.** A dangling entry surfaces
+at doctor time too: `/foundry:doctor`'s sixth probe (`feat-foundry-control-plane-preflight`) reads `repos{}` and reports any entry whose path does not
 resolve.
 
 It is an operator-invoked doctor check, not a gate: it convicts only at doctor
@@ -244,25 +232,23 @@ Two tiers, and every `repos.<key>` field above is one or the other:
 | Field | Tier | What reads it |
 |---|---|---|
 | `path` | `read by shipped code` | the dispatch resolver (`foundry_release._resolve_key`, `scripts/foundry-wt resolve`) |
-| `boot_command` | `read by shipped code` | `certify-local`'s boot-recipe resolution — first precedence over the active stack profile's `app_exercise_binding.boot` (`feat-foundry-boot-recipe-precedence`, shipped in agentic-foundry v1.1.0) |
+| `boot_command` | `read by shipped code` | `certify-local`'s boot-recipe resolution — first precedence over the active stack profile's `app_exercise_binding.boot` (`feat-foundry-boot-recipe-precedence`) |
 | `kind` | `declarative metadata today` | nothing shipped |
 | `role` | `declarative metadata today` | nothing shipped (not declared at this level by the schema; accepted via `additionalProperties`) |
 | `package_manager` | `declarative metadata today` | nothing shipped |
 | `ci_install` | `declarative metadata today` | nothing shipped |
 | `datastores` | `declarative metadata today` | nothing shipped |
 
-`boot_command` used to be purely declarative; as of agentic-foundry v1.1.0 it is the
-**first-precedence** boot recipe — declare it and `certify-local` boots from it directly, no
+`boot_command` is the **first-precedence** boot recipe — declare it and `certify-local` boots from it directly, no
 `.foundry/stack-profile.lock` required. The active stack profile's `app_exercise_binding.boot`
-remains the fallback, unchanged, when the project declares nothing usable. The other five fields
-above are still `declarative metadata today` — record them for the reader, not the machine.
+is the fallback when the project declares nothing usable. The other five fields
+above are `declarative metadata today` — record them for the reader, not the machine.
 
 ```bash
 /foundry:doctor   # → DOCTOR-GREEN, now as a multi-repo control plane
 ```
 
-That green attests the wiring, not the registration — `/foundry:doctor`'s checks never used to
-read `repos{}` at all, and its new sixth probe is still narrow: it confirms the `path` above
+That green attests the wiring, not the registration — `/foundry:doctor`'s sixth probe is narrow: it confirms the `path` above
 resolves to an existing directory, nothing more. It does not confirm the key name is what a
 contract's `target_repo` will actually reference, or that `kind`, `role`, `boot_command`, or any
 other field is correct. A mistake outside that one narrow check still surfaces only later, when work is dispatched (§4).
@@ -285,8 +271,8 @@ git clone git@github.com:<you>/acme-infra.git infra
 ```
 
 Re-run `/foundry:doctor` after each — a green result attests the wiring, not the registration.
-As of agentic-foundry v1.1.0, `/foundry:doctor`'s sixth probe does catch an uncloned or
-mistyped `path` in an entry you already added — that surfaces at doctor time now, `DOCTOR-RED`,
+`/foundry:doctor`'s sixth probe catches an uncloned or
+mistyped `path` in an entry you already added — that surfaces at doctor time, `DOCTOR-RED`,
 naming the key. What it cannot catch: a `repos{}` **key name** that does not match what a
 contract's `target_repo` will later reference — that mismatch surfaces only later,
 as the grounding warnings described above (§4), because doctor only validates
@@ -322,7 +308,7 @@ The loop, with the multi-repo parts called out. All of it from the one session a
         │       scope.allowed_paths: ["src/routes/**", "src/db/**"]
         ▼
 Ready                      review done, testable ACs covered by checks, Done check defined
-        │                  (commit the spec — a PR in the CONTROL PLANE; no signing, no hash freeze)
+        │                  (commit the spec — a PR in the CONTROL PLANE)
         ▼
 /foundry:dispatch          a worker enters ./api/, on its own branch, confined to allowed_paths
         ▼
@@ -384,11 +370,11 @@ manifest, and hosted repos are untouched; the plugin is not in your tree.
 |---|---|
 | No `/foundry:*` verbs | Session started in a hosted repo, or the plugin is not installed. `cd` to the control plane. |
 | `DOCTOR-RED`, operator registry | `.claude/foundry-operators.json` still has `op_example`, or the id in a contract is not a key in it. |
-| A `repos{}` entry points at nothing | **`/foundry:doctor` catches a bad `path` now** — its sixth probe reads `repos{}` and reports `DOCTOR-RED`, naming the key, but only if you actually run it (an operator-invoked check, not a gate). Skip that step, or the mismatch is a key name rather than a path, and it surfaces later as `warn: … degraded` lines (see the row below). |
+| A `repos{}` entry points at nothing | **`/foundry:doctor` catches a bad `path`** — its sixth probe reads `repos{}` and reports `DOCTOR-RED`, naming the key, but only if you actually run it (an operator-invoked check, not a gate). Skip that step, or the mismatch is a key name rather than a path, and it surfaces later as `warn: … degraded` lines (see the row below). |
 | The factory prints *"matches ZERO paths under the venue root"* | `target_repo` is **absent**, so the scope grounded against the control plane, where `src/` does not exist. Add the key. This one fails closed. |
 | The factory prints several `warn: … degraded` / `SKIPPED` lines | `target_repo` is **present but unresolvable** — misspelled, or the repo is not cloned. Five grounding floors were skipped and work proceeded anyway. Fix the manifest and re-run. |
 | The control plane wants to commit your app's files | The gitignore entry is missing or not root-anchored. Use `/api/`, not `api/`. |
-| Journeys cannot reach the app | Check `repos.<key>.boot_command` first — as of agentic-foundry v1.1.0 it is the **first-precedence** boot recipe; the **stack profile's** `app_exercise_binding.boot` is only the fallback when the manifest declares nothing usable. See the certification how-to. |
+| Journeys cannot reach the app | Check `repos.<key>.boot_command` first — it is the **first-precedence** boot recipe; the **stack profile's** `app_exercise_binding.boot` is only the fallback when the manifest declares nothing usable. See the certification how-to. |
 
 ---
 

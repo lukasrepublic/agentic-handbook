@@ -25,12 +25,10 @@ Foundry checks the last three items by machine (`foundry_authz.is_ready`). The s
 practice that you do, not a machine check.
 
 Set `Status: Ready` in the spec, then commit the spec and the contract. The commit is the record of
-what was agreed. There is no separate approval command.
+what was agreed.
 
 > **Status: Draft | Ready | Done.** After Done and release, the code and the tests are the source of
 > truth. The shipped spec is a frozen historical record. A later change gets a new spec.
->
-> History: foundry 1.20.0 retired the old signing step (`/foundry:authorize`).
 
 Required checks + branch protection (the merge floor) still check every change before merge.
 

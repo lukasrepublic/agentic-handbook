@@ -23,11 +23,9 @@ being broken for users.
 > [`PROMPTS.md`](../../specs/features/acme-links/PROMPTS.md). Nothing here is reconstructed from
 > memory — it is all recoverable from git history, PR comments, and the committed contracts.
 
-> **Note (foundry 1.20.0).** This build ran on an older foundry release that had a spec-signing
-> step. Foundry 1.20.0 retired that step. Foundry now uses a Definition of Ready: a spec starts work
-> when its review is done, its testable acceptance criteria are covered by checkpoints, its Done
-> check (`done_when`) is well-formed, and the spec and contract are committed. This text describes
-> the current model and leaves out the details of the old step.
+> **Definition of Ready.** A spec starts work when its review is done, its testable acceptance
+> criteria are covered by checkpoints, its Done check (`done_when`) is well-formed, and the spec and
+> contract are committed.
 
 ---
 
@@ -90,8 +88,8 @@ plugin). They are separate on purpose: you own your requirements, you install th
 git clone https://github.com/<you>/<project>-handbook && cd <project>-handbook
 
 # 2. Install the factory
-#    (the pin below is historical — install per docs/SETUP.md, which no longer names a tag)
-claude plugin marketplace add lukasrepublic/agentic-foundry#v1.2.1
+#    (no tag: `claude plugin install` resolves the current release; see docs/SETUP.md)
+claude plugin marketplace add lukasrepublic/agentic-foundry
 claude plugin install foundry@agentic-foundry
 
 # 3. Register yourself as the operator
