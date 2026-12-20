@@ -509,7 +509,8 @@ you run the upgrade with `--reconcile-floor`. The tool adds each setting only wh
 It never changes a value that you set.
 
 - `autoCompactWindow` is `250000`. Claude compacts the context at that size.
-- `CLAUDE_CODE_SUBAGENT_MODEL` is `sonnet`. Subagents use Sonnet. The reviewers stay on Opus.
+- `CLAUDE_CODE_SUBAGENT_MODEL` is `sonnet`. General-purpose subagents use Sonnet. Foundry's own
+  agents keep the model in their definition: the reviewers use Opus.
 
 A hook warns on foreground sleeps, wait loops and watches. `/foundry:doctor` shows the rows
 `auto-compact` and `subagent-model`. For the details, read the plugin's

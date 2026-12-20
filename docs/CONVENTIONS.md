@@ -79,8 +79,8 @@ The spec skills read the architecture rules of the adopter first. The rules are 
 architecture skills. The skills `/foundry:spec-new`, `/foundry:spec-extract` and
 `/foundry:dev-discover` read these skills before they read the code.
 
-Every spec has an `## Architecture conformance` section. The section records each gap between the
-spec and the architecture rules. Each gap has one decision:
+Every spec has an `## Architecture conformance` section. The section records each place where the
+code departs from an architecture rule. Each gap has one decision:
 
 - `refactor-now`: fix the architecture gap in this change.
 - `refactor-later`: record the gap and fix it in a later change.
