@@ -8,7 +8,7 @@ on demand, when a task needs the detail. Nothing here relaxes the floor in `CLAU
 
 Every change follows the same process:
 
-1. **Definition of Ready.** `/foundry:intake` writes the spec and `/foundry:spec-review` reviews it.
+1. **Definition of Ready.** `/foundry:spec-new` writes the spec and `/foundry:spec-review` reviews it.
    The committed spec is Ready.
 2. **Build.** A worker implements the Story against the Ready spec.
 3. **Merge floor.** Required checks and branch protection admit the merge.
@@ -72,6 +72,22 @@ The full guide is [`control-plane.md`](control-plane.md). Read it before you add
 - **Releases**: `.foundry/releases/<id>/release.yaml` is the authoritative manifest. The factory
   resolves it at that exact path. `<id>` is an `[a-z0-9-]+` slug. The lifecycle views under
   `specs/lifecycle/` are generated. Do not edit them by hand.
+
+## Architecture conformance
+
+The spec skills read the architecture rules of the adopter first. The rules are in the adopter's
+architecture skills. The skills `/foundry:spec-new`, `/foundry:spec-extract` and
+`/foundry:dev-discover` read these skills before they read the code.
+
+Every spec has an `## Architecture conformance` section. The section records each gap between the
+spec and the architecture rules. Each gap has one decision:
+
+- `refactor-now`: fix the architecture gap in this change.
+- `refactor-later`: record the gap and fix it in a later change.
+- `exception`: accept the gap and say why.
+
+Only the operator chooses the decision. An agent does not choose it. The conformance lint checks
+that the section exists and that each gap has a decision.
 
 ## Git discipline
 

@@ -1,7 +1,7 @@
 # PRD — Acme Links: the Agentic Foundry flagship sample app + how-to series
 
 > **Status:** DRAFT (human-readable intent). This is the *WHAT* — the top of the WHAT
-> ladder. It is the input to `/foundry:intake`, which (with `/foundry:spec-author` +
+> ladder. It is the input to `/foundry:spec-new`, which (with `/foundry:spec-author` +
 > `/foundry:spec-review`) refines it into atomic `feat-*.md` specs + an
 > `acceptance-contract.yaml`. Co-authored with the operator; not yet Ready.
 > **"Acme Links"** is a deliberately-fictional demo brand (the industry-standard "Acme"
@@ -138,7 +138,7 @@ an adopter runs.
 | Step | Title | Foundry / tool verb(s) | The checkpoint proves |
 |---|---|---|---|
 | **1** | Install + scaffold from template | clone `agentic-handbook` template → `claude plugin install foundry` → `/foundry:doctor` | The factory is wired; `DOCTOR-GREEN`. `/ping` proves the wiring. Scaffold = Next.js + Drizzle schema + design tokens (the "sprint-0" foundation, not an atom). |
-| **2** | Author specs + the spec review | `/foundry:intake` (+ the spec-author persona) → `/foundry:spec-review` | Fuzzy intent becomes 4 atomic vertical-slice specs — `auth`, `create-link`, **`resolve-redirect`**, `dashboard` — hardened by the three-lens review. |
+| **2** | Author specs + the spec review | `/foundry:spec-new` (+ the spec-author persona) → `/foundry:spec-review` | Fuzzy intent becomes 4 atomic vertical-slice specs — `auth`, `create-link`, **`resolve-redirect`**, `dashboard` — hardened by the three-lens review. |
 | **3** | Design the UI with Claude Design | `DesignSync` (`create_project` + sync) + `/design-sync`; design specs authored like any WHAT | A reusable design system (Tailwind v4 `@theme` tokens + shadcn-style components) lives in the "Acme Links — Design System" project and as authored specs; the dashboard's look is designed *before* it's built. Includes the **two-surface design-audit gate** (`DESIGN-AUDIT-PROMPT.md`) — **Surface A** in Claude Design (visual/subjective: hierarchy, polish, brand, rendered responsive) + **Surface B** native here (objective conformance: token/WCAG/ARIA/semantics/targets, committed diffs, optional `chrome-devtools` screenshots). Both Blocker/Risk/Confirmed, looped to convergence/plateau; APPROVED only when both converge with zero open Blockers. The design-side peer of `/foundry:spec-review`. |
 | **4** | Make specs + design Ready | `/foundry:spec-review`, then commit | Each spec meets the Definition of Ready (review done, testable ACs covered by checks, Done check defined) and its current content is committed. No signing, no hash freeze. |
 | **5** | 🔴 Operator-driven command-center → the floor BLOCKS → fix → merge | `/foundry:mode-interactive`; the contract journeys as floor checks | **The money shot.** The operator drives the `resolve-redirect` atom by hand. The first pass ships `GET /r/:slug` as a `200 'ok'` stub → the contract journey expects `302` → **RED → merge REFUSED**. The operator wires the real DB lookup + `302` → **GREEN** → merge. `status ≠ functional`, proven and fixed in one accountable context. |

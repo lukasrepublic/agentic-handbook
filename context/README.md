@@ -18,5 +18,5 @@ Find them at `${CLAUDE_PLUGIN_ROOT}/context/` (e.g. the version-pinned plugin ca
   copied into each
 - the citation grammar and the Foundry methodology glossary
 
-The `spec-author` / `spec-reviewer` agents and the `extract-spec` / `intake` skills read the kit from the
+The `spec-author` / `spec-reviewer` agents and the `spec-extract` / `spec-new` skills read the kit from the
 plugin directly, so a workspace does not carry its own copy.

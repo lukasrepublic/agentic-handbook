@@ -10,10 +10,10 @@
 
 ## Step 2 — Author specs + adversarial audit
 
-**`/foundry:intake`** — input = the human PRD (`PRD.md`); interactive discovery resolved two
+**`/foundry:spec-new`** — input = the human PRD (`PRD.md`); interactive discovery resolved two
 load-bearing decisions:
 ```
-/foundry:intake specs/features/acme-links/PRD.md
+/foundry:spec-new specs/features/acme-links/PRD.md
 # discovery answers:
 #  - slug scheme: random base62, 7 chars, retry-on-collision
 #  - URL validation: http/https only (reject javascript:/data:/file: after normalization)
