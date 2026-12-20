@@ -9,7 +9,7 @@ what each phase consumes/produces and where it lives in the workspace.
 ```
  phase            what happens                                   the verb / mechanism
  ─────            ────────────                                   ────────────────────
- 0 INTAKE         fuzzy input → discovery → atomic spec          /foundry:intake
+ 0 INTAKE         fuzzy input → discovery → atomic spec          /foundry:spec-new
  1 SPEC-REVIEW    pre-lints + three fresh-context lenses,        /foundry:spec-review
                   one remediation round                          (mandatory; the floor)
  2 READY          spec meets the Definition of Ready: review      commit the spec
@@ -51,13 +51,31 @@ takes over. After the work is Done (every AC has a test, CI green, operator sign
 code and tests are the source of truth. A shipped spec is a frozen historical record. A later change
 gets a new spec. Nothing reconciles specs back to code.
 
+## Release completeness
+
+`/foundry:cut-release` drives every step of a release. Run it with `--next` to see the next step.
+Run it with `--verify-complete` to print a checklist. A finished release ends the checklist with
+`RELEASE-COMPLETE`. The tag workflow creates the GitHub Release. Each CHANGELOG entry cites the
+docs that the release changed.
+
+## Spec skills
+
+- `/foundry:spec-new` turns a fuzzy ask into an atomic spec.
+- `/foundry:spec-extract` extracts a candidate spec from existing code.
+- `/foundry:spec-review` reviews a spec before it is Ready.
+- `/foundry:spec-grounding` checks that each acceptance contract matches the system state.
+
+`/foundry:spec-new`, `/foundry:spec-extract` and `/foundry:dev-discover` read your architecture
+skills before they read the code. Every spec has an `## Architecture conformance` section. See
+[`docs/CONVENTIONS.md`](docs/CONVENTIONS.md#architecture-conformance).
+
 ## Git discipline — one worktree/branch per atom, one PR per release to `main`
 
 Restated here from the plugin's `context/branch-discipline.md` (the canonical source — treat a
 paraphrase found anywhere else, including an older copy of this section, as stale):
 
 1. **One worktree, one branch, per atom** — `atom/<id>`, cut from the release's own
-   `release/<version>` integration branch (created from `main` at `/foundry:intake`'s last
+   `release/<version>` integration branch (created from `main` at `/foundry:spec-new`'s last
    step), never from `main` directly and never shared by two atoms.
 2. **Local-green before the first push** — the atom's full local suite + `foundry-doctor.py`
    pass before the first `git push`; one push per atom, never a work-in-progress push.
@@ -88,7 +106,7 @@ detail + the worked adopter example: the plugin's `docs/how-to/branching-and-cle
 | 1 | review evidence | `.foundry/` (runtime, gitignored) — the review applies to the spec content it read; a later edit needs a new review |
 | 2 | Ready spec + acceptance contract | `…/acceptance-contract.yaml` (committed; `Status: Draft \| Ready \| Done` in the spec) |
 | 3 | release manifest | `.foundry/releases/<id>/release.yaml` (`<id>` is an `[a-z0-9-]+` slug — the factory resolves this exact path; a manifest anywhere else is never found). Companions alongside it: `specs.txt`, `dependency-graph.md`, `release-notes.md`. Optional field `integration_branch` names the release's own branch (e.g. `release/1.16.0`) — consumed by `/foundry:merge-when-green`'s base-branch refusal and the cut-release R→R2→tag flow. |
-| 3–4 | wave state (what one wave learned) | `.foundry/releases/<id>/state.yaml` — `decisions`/`artifacts`/`open_risks`/`amendments_needed` lists (schema field names) plus the optional scalar `next_action`, read FIRST by the next wave's `/foundry:intake` so it does not re-ask what is already known. `next_action` REPLACES on write, never accumulates; the four lists are merged, never overwritten. |
+| 3–4 | wave state (what one wave learned) | `.foundry/releases/<id>/state.yaml` — `decisions`/`artifacts`/`open_risks`/`amendments_needed` lists (schema field names) plus the optional scalar `next_action`, read FIRST by the next wave's `/foundry:spec-new` so it does not re-ask what is already known. `next_action` REPLACES on write, never accumulates; the four lists are merged, never overwritten. |
 | 4 | the PR + its checks | the code repo (the PR body carries `Spec: <path>` — the spec-link) |
 | 4 | build-provenance | in the **code repo** (`.foundry/build-provenance.yaml`, pins this workspace's commit) |
 | 4 | per-atom done-when evidence | `.foundry/evidence/<atom>.json` — one `met` row per `done_when` locator (`{"locator", "status": "met", "evidence": "<captured output>", "at": "<UTC>"}`), written before an atom's task is marked complete; a team session's completion hook refuses a missing/stale/unmet record. |

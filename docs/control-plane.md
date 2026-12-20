@@ -300,7 +300,7 @@ Tier each repo honestly; a protected control plane confers nothing on an unprote
 The loop, with the multi-repo parts called out. All of it from the one session at the top.
 
 ```
-/foundry:intake            state the capability in prose → an atomic spec + contract
+/foundry:spec-new            state the capability in prose → an atomic spec + contract
 /foundry:spec-review       three fresh-context lenses → one remediation round
         │
         │   ← you now edit the contract to name its venue:

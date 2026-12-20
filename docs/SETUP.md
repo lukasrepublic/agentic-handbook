@@ -502,6 +502,22 @@ worker into the `infra/` working tree, and that repo's own merge floor admits th
 
 ---
 
+## Token-cost controls
+
+A new workspace gets two settings in `.claude/settings.json`. An upgraded workspace gets them when
+you run the upgrade with `--reconcile-floor`. The tool adds each setting only when it is absent.
+It never changes a value that you set.
+
+- `autoCompactWindow` is `250000`. Claude compacts the context at that size.
+- `CLAUDE_CODE_SUBAGENT_MODEL` is `sonnet`. General-purpose subagents use Sonnet. Foundry's own
+  agents keep the model in their definition: the reviewers use Opus.
+
+A hook warns on foreground sleeps, wait loops and watches. `/foundry:doctor` shows the rows
+`auto-compact` and `subagent-model`. For the details, read the plugin's
+[`token-cost-controls.md`](https://github.com/lukasrepublic/agentic-foundry/blob/main/docs/how-to/token-cost-controls.md).
+
+---
+
 ## 6. Next
 
 - **Author your first Story (`atom`) and make it Ready** → the plugin's
@@ -515,6 +531,6 @@ worker into the `infra/` working tree, and that repo's own merge floor admits th
 The loop, once wired:
 
 ```
-/foundry:intake → /foundry:spec-review → (Ready: commit the spec) → /foundry:dispatch
+/foundry:spec-new → /foundry:spec-review → (Ready: commit the spec) → /foundry:dispatch
       → the merge floor (your CI + branch protection) → /foundry:certify-local → your sign-off
 ```

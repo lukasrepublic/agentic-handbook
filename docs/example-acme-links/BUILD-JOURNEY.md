@@ -42,7 +42,7 @@ being broken for users.
   ③ PRD.md  (the human WHAT)                                          │
         │                                                             │
         ▼                                                             │
-  ④ /foundry:intake ─────────► 4 atomic specs + contracts             │
+  ④ /foundry:spec-new ─────────► 4 atomic specs + contracts             │
         │                       auth · create-link ·                  │
         │                       resolve-redirect · dashboard          │
         ▼                                                             │
@@ -209,13 +209,13 @@ Both facts became acceptance criteria (AC-AUTH-9 and AC-AUTH-7) instead of footn
 ## ④ LLM requirements — intake turns prose into atoms ⟦from the corpus⟧
 
 A PRD is not buildable. It has no stable identifiers, no measurable criteria, and no way to tell
-whether it has been satisfied. `/foundry:intake` refines it into **atomic specs**: one capability
+whether it has been satisfied. `/foundry:spec-new` refines it into **atomic specs**: one capability
 each, stable AC-IDs, a delimited normative region, and a sibling acceptance contract.
 
 **The prompt, verbatim:**
 
 ```
-/foundry:intake specs/features/acme-links/PRD.md
+/foundry:spec-new specs/features/acme-links/PRD.md
 ```
 
 Discovery is interactive — it asks about the decisions it cannot infer, and the answers given were:

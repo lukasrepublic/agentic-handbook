@@ -124,9 +124,14 @@ rules step 0 declared. Declaring is not granting; accepting the dialog is what g
 ## The loop
 
 ```
-/foundry:intake → /foundry:spec-review → (Ready: commit the spec) → /foundry:dispatch
+/foundry:spec-new → /foundry:spec-review → (Ready: commit the spec) → /foundry:dispatch
       → the merge floor (your CI + branch protection) → /foundry:certify-local → your sign-off
 ```
+
+The spec skills read your architecture rules before the code. Every spec records each gap in an
+`## Architecture conformance` section, and the operator decides each gap. `/foundry:cut-release`
+drives a release to `RELEASE-COMPLETE` (`--next`, `--verify-complete`). New workspaces also get
+token-cost settings: see [`docs/SETUP.md`](docs/SETUP.md#token-cost-controls).
 
 One hard gate (the floor), a Definition of Ready before work starts, one honest tail (certify, sign-off). The full
 orchestration + artifact registry: [`WORKFLOW.md`](WORKFLOW.md).

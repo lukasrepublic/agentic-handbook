@@ -7,7 +7,7 @@ acceptance contracts — then harden them with a fresh-context review before any
 
 ```bash
 # Ingest the human-readable PRD → interactive discovery → atomic feat-*.md + acceptance-contract.yaml
-/foundry:intake specs/features/acme-links/PRD.md
+/foundry:spec-new specs/features/acme-links/PRD.md
 #   discovery resolves load-bearing decisions, e.g.:
 #     slug scheme  → random base62, 7 chars, retry-on-collision
 #     URL policy   → http/https only (reject javascript:/data:/file:)
