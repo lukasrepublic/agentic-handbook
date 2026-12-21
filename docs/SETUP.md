@@ -266,6 +266,19 @@ the CLI's own "success" line does not prove that. Nothing is deleted unless you 
 as normal, not as failure; only exit `1` means the run itself failed). Full detail:
 `cli-update/README.md` in the plugin repo.
 
+The updater does only the mechanical half of an upgrade. It ends by printing a session prompt
+between two marker lines, and it saves the same prompt in `.foundry/upgrade-prompt.md`. The
+prompt starts with the command `/foundry:post-upgrade`. Paste the lines between the markers into
+a new agent session in this workspace. A session that started before the upgrade still runs the
+old plugin. The command loads the upgrade's findings from `.foundry/upgrade-report.json`:
+- the files to commit;
+- managed files with uncommitted changes;
+- old command names that your files still use;
+- retired files.
+
+The command fixes each finding, or names it for you, and opens one PR. It commits a file only when
+the file holds exactly the change the updater made. Any other change is listed for you.
+
 Now open the session — **this is where the Claude Code part begins**:
 
 ```
