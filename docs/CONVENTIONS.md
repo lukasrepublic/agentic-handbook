@@ -6,7 +6,7 @@ on demand, when a task needs the detail. Nothing here relaxes the floor in `CLAU
 
 ## One delivery process
 
-Every change follows the same process:
+A new feature follows this process:
 
 1. **Definition of Ready.** `/foundry:spec-new` writes the spec and `/foundry:spec-review` reviews it.
    The committed spec is Ready.
@@ -15,8 +15,11 @@ Every change follows the same process:
 4. **Certify.** `/foundry:certify-local` runs the release's journeys against one running instance.
 5. **Operator sign-off.** The operator tests the release and accepts it.
 
-The spec size follows the change. A small change may use the charter (`context/charter-template.md`
+The spec size follows the feature. A small feature may use the charter (`context/charter-template.md`
 in the plugin), a one-page spec. A charter passes the same spec review before it is Ready.
+
+Fixes, docs, chores and config changes need no spec. They go directly to a PR, and the merge floor
+and the security review still apply to them.
 
 How you drive the build is your choice, and it changes no gate:
 
