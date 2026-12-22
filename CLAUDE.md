@@ -14,13 +14,14 @@ linked doc. Why: [`docs/CONVENTIONS.md` → Why `CLAUDE.md` is a map](docs/CONVE
 
 ## One delivery process
 
-Every change follows one process: Definition of Ready → build → merge floor → certify → operator
-sign-off. A small change may use the charter, a short spec size; it passes the same spec review.
-See [`docs/CONVENTIONS.md` → One delivery process](docs/CONVENTIONS.md#one-delivery-process).
+A new feature follows one process: Definition of Ready → build → merge floor → certify → operator
+sign-off. A small feature may use the charter, a short spec size; it passes the same spec review.
+Fixes, docs, chores and config changes need no spec: they go directly to a PR, through the same
+merge floor. See [`docs/CONVENTIONS.md` → One delivery process](docs/CONVENTIONS.md#one-delivery-process).
 
 ### The floor (never relaxed)
 
-1. **Definition of Ready** — implementation starts only when the spec is Ready (spec-review done,
+1. **Definition of Ready** — a new feature starts implementation only when the spec is Ready (spec-review done,
    testable acceptance criteria covered by checks, Done check defined) and its current content is
    committed. After Done, code and tests are the source of truth; a shipped spec is a frozen
    record and a later change gets a new spec.
