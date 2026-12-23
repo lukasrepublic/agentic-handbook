@@ -58,6 +58,13 @@ Run it with `--verify-complete` to print a checklist. A finished release ends th
 `RELEASE-COMPLETE`. The tag workflow creates the GitHub Release. Each CHANGELOG entry cites the
 docs that the release changed.
 
+Every release ends with a release retro (`/foundry:retro`). Run it after `/foundry:release close`, or
+after the tag when you cut with `/foundry:cut-release`. It writes `.foundry/retro/<version>/analysis.json`.
+The checklist reports `retro` as `FAIL` until that file exists; `--allow-skipped retro` records a
+deliberate skip. The retro reports, and it never blocks a close or a tag push. It can also record the
+findings of Claude Code's harness audits (`/claude-api harness-audit`, `/doctor prompt-audit`,
+`/skill-doctor`) with `foundry-outcome.py audit`, so a finding that recurs becomes a learning item.
+
 ## Spec skills
 
 - `/foundry:spec-new` turns a fuzzy ask into an atomic spec.
