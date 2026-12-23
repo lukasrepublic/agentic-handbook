@@ -59,11 +59,15 @@ Run it with `--verify-complete` to print a checklist. A finished release ends th
 docs that the release changed.
 
 Every release ends with a release retro (`/foundry:retro`). Run it after `/foundry:release close`, or
-after the tag when you cut with `/foundry:cut-release`. It writes `.foundry/retro/<version>/analysis.json`.
-The checklist reports `retro` as `FAIL` until that file exists; `--allow-skipped retro` records a
-deliberate skip. The retro reports, and it never blocks a close or a tag push. It can also record the
-findings of Claude Code's harness audits (`/claude-api harness-audit`, `/doctor prompt-audit`,
-`/skill-doctor`) with `foundry-outcome.py audit`, so a finding that recurs becomes a learning item.
+after the tag when you cut with `/foundry:cut-release`. It writes `.foundry/retro/<key>/analysis.json`.
+Under `retro.release_source: release-closed` the key is the release id; under `tag-pin` it is the tagged
+version. For a `completed` release, `foundry_release.py status <id> --project-dir <dir>` prints
+`retro: done <key>`, `retro: missing <key>` or `retro: no key <reason>`. The cut-release checklist reads
+`.foundry/retro/X.Y.Z/analysis.json` for the version, and reports `retro` as `FAIL` until that file exists;
+`--allow-skipped retro` records a skip, only on the operator's instruction. The retro reports, and it never blocks a close
+or a tag push. It can also record the findings of Claude Code's harness audits
+(`/claude-api prompt-audit`, `/claude-api harness-audit`, `/doctor prompt-audit`, `/skill-doctor`) with
+`foundry-outcome.py audit`. Only a deferred finding on a plugin file becomes a learning item.
 
 ## Spec skills
 
@@ -85,7 +89,9 @@ paraphrase found anywhere else, including an older copy of this section, as stal
    `release/<version>` integration branch (created from `main` at `/foundry:spec-new`'s last
    step), never from `main` directly and never shared by two atoms.
 2. **Local-green before the first push** — the atom's full local suite + `foundry-doctor.py`
-   pass before the first `git push`; one push per atom, never a work-in-progress push.
+   pass before the first `git push`; one push per atom, never a work-in-progress push. The full local
+   suite is every command that the required CI jobs run (read them from the CI workflow files), not
+   only the tests for the changed files.
 3. **The atom's PR targets the release branch, not `main`** — `gh pr create --base
    release/<version>` whenever the release manifest names an `integration_branch`.
    `/foundry:merge-when-green` refuses a PR whose base is `main` in that case (remediation:
