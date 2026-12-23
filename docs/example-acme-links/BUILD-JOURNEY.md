@@ -47,7 +47,7 @@ being broken for users.
         │                       resolve-redirect · dashboard          │
         ▼                                                             │
   ⑤ /foundry:spec-review ────► 3 fresh-context lenses ────────► specs hardened
-        │                       one remediation round                 │
+        │                       at most two fix rounds                │
         ▼                                                             │
   ⑥ design (Claude Design) ──► two-surface audit ─────────────► tokens + components
         │                                                             │

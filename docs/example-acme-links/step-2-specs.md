@@ -14,7 +14,7 @@ acceptance contracts — then harden them with a fresh-context review before any
 #   → 4 vertical-slice atoms: auth · create-link · resolve-redirect · dashboard
 
 # The single-pass review: deterministic pre-lints, then three fresh-context reviewer
-# lenses (prior-art / steel-man+adversarial / per-AC rubric), one remediation round
+# lenses (prior-art / steel-man+adversarial / per-AC rubric), at most two fix rounds
 /foundry:spec-review specs/features/acme-links/
 ```
 
