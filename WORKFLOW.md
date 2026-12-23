@@ -60,10 +60,11 @@ docs that the release changed.
 
 Every release ends with a release retro (`/foundry:retro`). Run it after `/foundry:release close`, or
 after the tag when you cut with `/foundry:cut-release`. It writes `.foundry/retro/<key>/analysis.json`.
-Under `retro.release_source: release-closed` the key is the release id. A workspace that closes releases
-with `/foundry:release close` sees `retro: missing <key>` from `foundry_release.py status <id>
---project-dir <dir>` until that file exists. The checklist reports `retro` as `FAIL` until the file
-exists; `--allow-skipped retro` records a deliberate skip. The retro reports, and it never blocks a close
+Under `retro.release_source: release-closed` the key is the release id; under `tag-pin` it is the tagged
+version. For a `completed` release, `foundry_release.py status <id> --project-dir <dir>` prints
+`retro: done <key>`, `retro: missing <key>` or `retro: no key <reason>`. The cut-release checklist reads
+`.foundry/retro/X.Y.Z/analysis.json` for the version, and reports `retro` as `FAIL` until that file exists;
+`--allow-skipped retro` records a skip, only on the operator's instruction. The retro reports, and it never blocks a close
 or a tag push. It can also record the findings of Claude Code's harness audits
 (`/claude-api prompt-audit`, `/claude-api harness-audit`, `/doctor prompt-audit`, `/skill-doctor`) with
 `foundry-outcome.py audit`. Only a deferred finding on a plugin file becomes a learning item.
