@@ -301,7 +301,7 @@ The loop, with the multi-repo parts called out. All of it from the one session a
 
 ```
 /foundry:spec-new            state the capability in prose → an atomic spec + contract
-/foundry:spec-review       three fresh-context lenses → one remediation round
+/foundry:spec-review       three fresh-context lenses → at most two fix rounds
         │
         │   ← you now edit the contract to name its venue:
         │       target_repo: api
